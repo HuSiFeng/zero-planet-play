@@ -1,0 +1,277 @@
+/* Use the visual viewport while typing. Keep the station's footprint in
+   document flow so Safari can pan without losing the original reading spot. */
+html.orbit-focus, .orbit-focus body {
+  overflow: hidden;
+  overscroll-behavior: none;
+  overflow-anchor: none;
+}
+.orbit-focus :is(header, .scene, .foot) { visibility: hidden }
+.orbit-focus .station { min-height: var(--station-h) }
+.orbit-focus .panel {
+  --gap: 9px;
+  --edge: 13px;
+  --key-h: 42px;
+  --tool-h: 40px;
+  --action-h: 46px;
+  --inset-t: max(var(--gap), env(safe-area-inset-top));
+  --inset-b: max(var(--gap), env(safe-area-inset-bottom));
+  --inner: calc(var(--view-h) - var(--inset-t) - var(--inset-b));
+  --room: calc(var(--inner) - var(--action-h) - var(--key-h) - var(--tool-h) - 3 * var(--gap) - 2px);
+  --goal-h: min(var(--inner) * .36, var(--room) * .60);
+  --sample-h: min(var(--inner) * .23, var(--room) * .32);
+  position: fixed;
+  z-index: 100;
+  left: var(--view-x);
+  top: var(--view-y);
+  width: var(--view-w);
+  height: var(--view-h);
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  padding: var(--inset-t) max(var(--edge), env(safe-area-inset-right))
+           var(--inset-b) max(var(--edge), env(safe-area-inset-left));
+  box-shadow: none;
+  background: linear-gradient(135deg,#1c2341,#131932 85%);
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  grid-template-rows: auto auto minmax(0,1fr) auto auto;
+  grid-template-areas: "goal" "sample" "code" "keys" "actions";
+}
+.orbit-focus .panel.show-sample {
+  --goal-h: min(var(--inner) * .27, var(--room) * .33);
+}
+.orbit-focus .panel.compact {
+  --gap: 6px;
+  --edge: 9px;
+  --key-h: 36px;
+  --tool-h: 34px;
+  --action-h: 39px;
+}
+.orbit-focus .panel.tiny {
+  --gap: 4px;
+  --edge: 7px;
+  --key-h: 31px;
+  --tool-h: 29px;
+  --action-h: 33px;
+}
+.orbit-focus .panel.with-keyboard, .orbit-focus .panel.tiny { --inset-b: var(--gap) }
+.orbit-focus .panel.split {
+  grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
+  grid-template-rows: minmax(0,1fr) auto;
+  grid-template-areas: "goal code" "actions keys";
+  column-gap: var(--edge);
+  --room: calc(var(--inner) - var(--action-h) - var(--gap));
+  --goal-h: var(--room);
+  --sample-h: calc(var(--room) * .52);
+  --key-h: var(--action-h);
+}
+.orbit-focus .panel.split.show-sample {
+  grid-template-rows: auto minmax(0,1fr) auto;
+  grid-template-areas: "goal code" "sample code" "actions keys";
+  --goal-h: calc(var(--room) * .48);
+  --sample-h: none;
+}
+.orbit-focus :is(#path, .heading, #feedback, #padToggle, #quickPad),
+.orbit-focus #work > :is(.mode, .micro, .compare, .example),
+.orbit-focus #swap { display: none }
+.orbit-focus #work, .orbit-focus .show-sample #work > .compare { display: contents }
+
+/* The prompt and example scroll independently of the code and the actions. */
+.orbit-focus #goal {
+  grid-area: goal;
+  max-height: max(22px, var(--goal-h));
+  min-width: 0;
+  min-height: 0;
+  padding: 0 14px 0 2px;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #e7ebff;
+  text-wrap: wrap;
+}
+.orbit-focus .compact #goal { font-size: 15px; line-height: 1.43 }
+.orbit-focus .tiny #goal { font-size: 14px; line-height: 1.42 }
+.orbit-focus .goal-more::after {
+  content: "";
+  grid-area: goal;
+  justify-self: end;
+  align-self: end;
+  width: 7px;
+  height: 7px;
+  margin: 0 2px 7px;
+  border: solid var(--mint);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.orbit-focus #goal, .orbit-focus #focusData, .orbit-focus #entry {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #6574a7 transparent;
+}
+.orbit-focus .show-sample #work #focusData {
+  display: flex;
+  grid-area: sample;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+  max-height: var(--sample-h);
+  margin: var(--gap) 0 0;
+  padding: 6px 9px;
+  border: 1px solid #8593d033;
+  border-radius: 9px;
+  background: #8596ff10;
+  font-size: 13px;
+  line-height: 1.35;
+  align-items: flex-start;
+  align-self: start;
+}
+.orbit-focus .show-sample #work .example#focusData {
+  flex-direction: row;
+  align-self: stretch;
+}
+.orbit-focus .show-sample #work #focusData > div:last-child {
+  border: 0;
+  border-left: 1px solid #a9bdf42f;
+  padding: 0 0 0 9px;
+}
+.orbit-focus #focusData span { font-size: 13px; line-height: 1.35; color: #b8c4e6 }
+.orbit-focus #focusData :is(pre,code) {
+  margin: 1px 0 0;
+  font: 500 14px/1.35 var(--mono);
+  overflow: visible;
+  overflow-wrap: anywhere;
+  max-height: none;
+  white-space: pre-wrap;
+  min-width: 0;
+}
+.orbit-focus .tiny.show-sample #work #focusData { padding: 2px 5px }
+.orbit-focus .panel.split #work .compare .output { align-self: stretch }
+
+/* A definite code height overrides rows and the normal svh limits. */
+.orbit-focus #work .editor {
+  grid-area: code;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  margin: var(--gap) 0 0;
+  border-radius: 11px;
+}
+.orbit-focus .split #work .editor { margin: 0 }
+.orbit-focus .eTop, .orbit-focus #work .keybar {
+  flex-wrap: nowrap;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.orbit-focus .eTop::-webkit-scrollbar, .orbit-focus .keybar::-webkit-scrollbar { display: none }
+.orbit-focus .eTop {
+  flex: 0 0 var(--tool-h);
+  min-height: 0;
+  padding: 0 3px;
+  font-size: 14px;
+}
+.orbit-focus .eTop > span { padding-left: 7px }
+.orbit-focus .eTop #focusSample + span { display: none }
+.orbit-focus .eTop button {
+  flex: none;
+  height: 100%;
+  white-space: nowrap;
+  gap: 4px;
+  padding: 0 8px;
+}
+.orbit-focus #focusSample {
+  color: var(--mint);
+  margin-right: auto;
+  flex-direction: row-reverse;
+}
+.orbit-focus #focusSample[aria-expanded=true] .icon { transform: rotate(180deg) }
+.orbit-focus .eCode {
+  flex: 1 1 0;
+  max-height: none;
+  min-height: 0;
+  margin: min(8px, var(--gap)) 0;
+}
+.orbit-focus .tiny .eCode { margin: 1px 0 }
+.orbit-focus #entry, .orbit-focus #gutter, .orbit-focus .caret-measure {
+  font: 500 16px/24px var(--mono);
+  white-space: pre;
+  tab-size: 4;
+}
+.orbit-focus .tiny #entry, .orbit-focus .tiny #gutter { line-height: 22px }
+.orbit-focus #gutter { width: 34px; margin-right: 8px; padding-right: 7px }
+.orbit-focus #entry {
+  min-height: 0;
+  height: 100%;
+  max-height: none;
+  padding: 0 12px 0 0;
+  touch-action: pan-x pan-y pinch-zoom;
+}
+.orbit-focus .caret-measure {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+  width: max-content;
+  top: 0;
+  left: 0;
+}
+.orbit-focus #work .keybar {
+  grid-area: keys;
+  padding: 0;
+  margin: var(--gap) 0 0;
+  min-width: 0;
+  gap: 6px;
+  height: var(--key-h);
+}
+.orbit-focus #work .keybar .key {
+  flex: 1 0 auto;
+  min-height: 0;
+  height: 100%;
+  min-width: 40px;
+  padding: 0 10px;
+}
+.orbit-focus .panel .actions {
+  grid-area: actions;
+  gap: 8px;
+  min-width: 0;
+  margin: var(--gap) 0 0 !important;
+}
+.orbit-focus .actions button {
+  height: var(--action-h);
+  min-height: 0;
+  min-width: 0;
+  padding: 0 12px;
+  gap: 5px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0;
+  white-space: nowrap;
+  border-radius: 10px;
+  box-shadow: none;
+}
+.orbit-focus .actions .primary { box-shadow: inset 0 -2px #249888 }
+.orbit-focus #focusDone { color: #d3defb; background: #303959 }
+.orbit-focus .panel.split .actions, .orbit-focus .tiny .actions { gap: 5px }
+.orbit-focus .split .actions button, .orbit-focus .tiny .actions button {
+  font-size: 14px;
+  padding: 0 7px;
+  gap: 3px;
+}
+@media(max-width: 365px), (min-width: 530px) and (max-width: 740px) {
+  .orbit-focus .eTop button { font-size: 13px; padding: 0 6px; gap: 3px }
+  .orbit-focus .eTop > span { display: none }
+  .orbit-focus .eTop button:first-of-type { margin-left: auto }
+  .orbit-focus .eTop #focusSample { margin-left: 0 }
+  .orbit-focus .actions button { font-size: 14px; padding-inline: 8px }
+}
+@media (max-width: 810px) {
+  .orbit-focus .split .actions .icon { display: none }
+}
+@media (max-width: 540px) {
+  .orbit-focus .split .actions button { padding-inline: 4px; font-size: 13px }
+  .orbit-focus .split .eTop button { padding-inline: 5px; font-size: 13px }
+  .orbit-focus .split .eTop > span { display: none }
+}

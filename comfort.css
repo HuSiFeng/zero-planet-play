@@ -1,0 +1,116 @@
+/* The same controls stay usable with touch, a physical keyboard, or the on-screen one. */
+html{scroll-padding-block:12px}
+#entry,#draft,#stdin{font-size:max(16px,1rem);text-size-adjust:100%;-webkit-text-size-adjust:100%}
+.eTop button{min-width:40px;height:42px;white-space:nowrap}
+.eTop button:disabled{color:#8992b5;opacity:.70}
+.eTop #undoEdit .icon{width:19px;height:19px}
+.eCode{position:relative}
+#entryCue,#measure{position:absolute;font:500 max(16px,1rem)/1.68 var(--mono);white-space:pre;tab-size:4;pointer-events:none;user-select:none;-webkit-user-select:none}
+#measure{visibility:hidden;width:max-content;left:0;top:0}
+#entryCue{background:var(--mint);height:1.68em;border-radius:1px}
+#entryCue.selection{background:#76eee938;box-shadow:inset 0 -1px var(--mint)}
+.keybar{position:relative;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#485579 transparent}
+.keybar .key,#padToggle{min-height:42px;min-width:42px;white-space:nowrap}
+#shortcuts{display:contents}
+#padToggle{flex:none;gap:5px;padding:0 10px;border-radius:9px;font-size:14px;color:var(--mint);background:#14343e;border:1px solid #37646f}
+#padToggle[aria-expanded=true]{background:var(--mint);color:#11313b}
+#quickPad{border-radius:12px;background:#0f152c;border:1px solid #394767;padding:8px;margin:0 0 10px;scroll-margin:8px}
+#padTabs:not([hidden]),#padMoves{display:flex;gap:5px}
+#padTabs{flex:1;min-width:0}
+#shortcuts[hidden]{display:none}
+#entry:read-only{cursor:text;touch-action:pan-x pan-y pinch-zoom;-webkit-tap-highlight-color:transparent}
+.eTop:has(+.eCode textarea:read-only)>span{font-family:inherit;font-weight:600}
+#work>.mode{width:auto;min-height:42px;gap:6px;color:#bcbfea;padding:2px 4px;white-space:nowrap}
+#work:has(>.mode)+#feedback:empty+.actions{margin-top:6px}
+#work>.mode .icon{height:17px;width:17px}
+#padTabs button{color:#b6bddb;flex:1;font-weight:600;min-height:38px;font-size:14px;border-radius:7px}
+#padTabs button[aria-pressed=true]{color:var(--mint);background:#163442}
+#padGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0 0 7px}
+#padGrid[data-group="0"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+#padGrid[data-group="0"] .key{padding-inline:2px;font-size:.89rem}
+@media(max-width:400px){#padGrid[data-group="0"]{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:365px){.eTop:has(+.eCode textarea:read-only)>span{font-size:.81rem;white-space:nowrap}}
+#padGrid[data-group="1"]{grid-template-columns:repeat(6,minmax(0,1fr))}
+#quickPad .key{min-width:0;padding:0 6px;flex:1 0 auto;max-width:100%;overflow-wrap:anywhere;min-height:40px}
+#padMoves .key{background:#323d60;font-family:inherit;font-size:.9rem;line-height:1.3;flex:1 1 0;padding:0;color:#e5e8ff}
+#padMoves .key:last-child{color:#ffce90}
+.key:active{background:#334977;border-color:var(--mint)}
+#feedback{scroll-margin-top:12px}
+.repair{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+.repair button{color:#ffe5b9;background:#493844;border:1px solid #a47b5a;border-radius:10px;min-height:42px;font-size:15px;padding:0 12px}
+#result{overflow-wrap:anywhere}
+#content .labActions{display:flex;gap:10px;align-items:center}
+#labDone,#labKeys{display:none}
+#labKeys{padding:0;margin-bottom:10px;scrollbar-width:none}
+#labKeys::-webkit-scrollbar{display:none}
+#modal[data-writing]{
+  --lab-edge:12px;
+  --lab-gap:8px;
+  position:fixed;top:var(--lab-y);bottom:auto;margin:0 auto;
+  width:min(100%,810px);max-width:100%;height:var(--lab-h);max-height:var(--lab-h);
+  padding:max(var(--lab-gap),env(safe-area-inset-top)) max(var(--lab-edge),env(safe-area-inset-right)) var(--lab-gap) max(var(--lab-edge),env(safe-area-inset-left));
+  border:none;border-radius:0;overflow:hidden;display:flex;flex-direction:column;
+}
+#modal[data-writing] .modalHead{padding:0 0 var(--lab-gap);flex:none}
+#modal[data-writing] .modalHead .iconBtn{height:36px}
+#modal[data-writing] h2{font-size:18px}
+#modal[data-writing] #content{min-height:0;flex:1;display:flex;flex-direction:column;gap:var(--lab-gap)}
+#modal[data-writing] :is(p,#manual,#result){display:none}
+#modal[data-writing] :is(#draft,#stdin){min-height:0;flex:1;margin:0;resize:none;padding:6px 10px;line-height:1.5}
+#modal[data-writing] #stdin:focus{border-color:var(--mint)}
+#modal[data-writing=draft] #stdin,#modal[data-writing=stdin] #draft{flex:0 0 40px}
+#modal[data-writing] #content label{flex:none;line-height:1.3}
+#modal[data-writing=draft] #labKeys{display:flex;flex:none;margin:0}
+#modal[data-writing] #labDone{display:flex}
+#modal[data-writing] .labActions button{height:43px;margin:0}
+#modal[data-short=yes]{--lab-gap:5px;--lab-edge:10px}
+#modal[data-short=yes] :is(.modalHead,#labKeys),#modal[data-short=yes][data-writing=draft] :is(#stdin,label),#modal[data-short=yes][data-writing=stdin] #draft{display:none}
+#modal[data-short=yes] .labActions button{height:36px;min-height:0}
+@media(max-width:700px){
+  /* Leave more room for the editor than for the sky during coding. */
+  body:is([data-step="1"],[data-step="2"]) .scene{height:clamp(135px,18svh,184px)}
+  body:is([data-step="1"],[data-step="2"]) #bubble{font-size:14px;max-width:43vw}
+  .eTop>span{font-size:14px}
+  .eTop button{height:40px}
+  .keybar{scrollbar-width:none}
+  .keybar::-webkit-scrollbar{display:none}
+  .micro button,.foot button{min-height:42px}
+  .micro+.actions,#work:has(.micro)+#feedback:empty+.actions{margin-top:7px}
+  #work>.code,.terminal .code{overflow-x:auto;overscroll-behavior-x:contain}
+  .compare{margin-top:2px}
+  .example>div{overflow-wrap:anywhere}
+  .example pre{overflow-wrap:anywhere;word-break:normal}
+  .chip{min-height:46px}
+  .lessonRow{min-height:54px}
+  #save{white-space:nowrap}
+  #review{white-space:nowrap}
+  .foot{flex-wrap:wrap;gap:0 12px}
+  #content .mapTop button{min-height:40px}
+  #feedback.diagnosis details .example{flex-wrap:wrap}
+  .keybar .key{padding:0 10px}
+  #gutter{width:34px;padding-right:7px;margin-right:8px}
+  #content .primary,.actions button{min-height:48px}
+  #modal{overscroll-behavior-y:contain}
+}
+@media(max-width:365px){
+  .eTop button{min-width:35px;padding-inline:5px}
+  .eTop{padding-left:8px}
+  #padGrid{gap:4px}
+  #quickPad{padding:6px}
+  #padMoves{gap:4px}
+  #padMoves .key{font-size:14px}
+  #steps{display:none}
+  #path button{white-space:nowrap}
+  #path .icon{display:none}
+  .foot{gap:0 7px}
+}
+@media(max-height:480px) and (orientation:landscape){
+  :root{--header:48px;--over:0px}
+  body[data-step] .scene{display:none}
+  .station{width:min(810px,100%);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+  .panel{border-radius:0 0 15px 15px}
+  #path button{min-height:42px}
+  #path{margin-bottom:10px}
+  #goal{margin-bottom:10px}
+}
+

@@ -1,0 +1,31 @@
+{
+  "id": "./",
+  "name": "零号星球 · Python 闯关",
+  "short_name": "零号星球",
+  "lang": "zh-CN",
+  "description": "和豆包一起探索星球，用 Python 完成 500 道编程任务。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090e1d",
+  "theme_color": "#090e1d",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "categories": [
+    "education",
+    "games"
+  ]
+}
+

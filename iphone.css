@@ -1,0 +1,30 @@
+/* Standalone windows and landscape iPhones with a sensor housing. */
+html{background:#090e1d;-webkit-text-size-adjust:100%}
+@supports(height:100dvh){
+  body[data-page=home] #view{min-height:max(100dvh,480px)}
+}
+@media(orientation:landscape) and (max-height:555px){
+  :root{--nav-h:calc(50px + env(safe-area-inset-bottom))}
+  .topline{padding-top:calc(5px + env(safe-area-inset-top));padding-bottom:4px}
+  .topline,header .nav,#dock{padding-left:max(var(--rail),env(safe-area-inset-left));padding-right:max(var(--rail),env(safe-area-inset-right))}
+  .landingInfo{margin-left:max(var(--rail),env(safe-area-inset-left))}
+  body[data-page=home] #view{min-height:max(100dvh,365px)}
+  .pane,dialog.wide{max-width:calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right) - 26px)}
+  html:not(.orbit-focus) .station{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+}
+@media(max-height:690px) and (orientation:portrait){.topline{padding-top:calc(8px + env(safe-area-inset-top))}}
+#modal:not([data-writing]){max-height:min(90dvh,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px))}
+#phoneCard{display:flex;align-items:center;gap:14px;margin:5px 0 18px}
+#phoneCard img{border-radius:17px;box-shadow:0 5px 18px #05082388}
+#phoneCard small{display:block;color:#9daed0;margin-top:3px}
+#content .phoneSteps{padding-left:1.45rem;line-height:1.8}
+.phoneSteps li{margin-bottom:10px}
+.phoneSteps li::marker{color:var(--mint);font-weight:700}
+#backupStatus{margin-top:12px;color:var(--mint);overflow-wrap:anywhere}
+#backupChoice{margin-top:10px;width:100%;font-size:1rem}
+#backupChoice::file-selector-button{color:#12263e;background:var(--mint);border:0;padding:10px 14px;border-radius:10px}
+#backupPreview[hidden]{display:none}
+#backupPreview p{margin-top:14px}
+#saveNotice{margin-top:12px;color:#eec794}
+@media(display-mode:standalone){body{overscroll-behavior-y:none}button{-webkit-touch-callout:none}}
+
