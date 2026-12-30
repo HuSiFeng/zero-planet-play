@@ -1,5 +1,5 @@
 const Port=(()=>{
-  const pages=['home','atlas','base','pilot'],names=['探索','星图','基地','我的'],icons=['compass','galaxy','base','person'];
+  const pages=['home','atlas','library','base','pilot'],names=['探索','星图','知识','基地','我的'],icons=['compass','galaxy','book','base','person'];
   const zones=['起源','深空','应用','远征'];
   const colors=['#64fff2','#ffe297','#fbacf5','#92c6ff'];
   function create(api){
@@ -12,7 +12,7 @@ const Port=(()=>{
     const crystals=()=>Number($('crystalCount').textContent);
     const today=()=>state.days[Sprint.dateKey()]??={};
     const mark=k=>{const day=today();day[k]=true;if(k==='flash')day.game=true;persist()};
-    const experience=()=>Object.values(state.days).filter(d=>d.flash).length*25+completed()*30+Object.keys(state.puzzles).length*10+Object.keys(state.trips).length*50+Object.values(state.days).filter(d=>d.claimed).length*30;
+    const experience=()=>factory.wins()*15+Object.values(state.days).filter(d=>d.flash).length*25+completed()*30+Object.keys(state.puzzles).length*10+Object.keys(state.trips).length*50+Object.values(state.days).filter(d=>d.claimed).length*30;
     const level=()=>1+Math.floor(experience()/120);
     const materials=()=>1+completed()+Object.keys(state.puzzles).length+Object.keys(state.trips).length*2+Object.values(state.days).filter(d=>d.claimed).length*2-state.upgrades.reduce((n,v)=>n+v*(v+1)/2,0);
     const bind=(id,f)=>{const b=$(id);if(b)b.onclick=f};
@@ -55,9 +55,9 @@ const Port=(()=>{
     function tools(){
       const u=current();
       dialog('学习工具',row('sortCode','puzzle','代码拼图',state.puzzles[Cinema.id(u)]?'已完成':'本关示例')+
-        row('rover','launch','豆包探险','编程迷宫')+row('gQuiz','crystal','星晶挑战',crystals()+' / 200')+
+        row('factory','bolt','星能工厂',factory.wins()+' / 8')+row('rover','launch','豆包探险','编程迷宫')+row('gQuiz','crystal','星晶挑战',crystals()+' / 200')+
         row('manualLink','book','Python 手册')+row('reviewLink','retry','复习本',reviewList().length+' 关')+row('sectorLink','galaxy','关卡地图')+row('pref','settings','设置'));
-      bind('sortCode',()=>side.puzzle(u));bind('manualLink',guide);bind('reviewLink',review);bind('sectorLink',()=>page('atlas'));bind('pref',settings);
+      bind('factory',factory.hub);bind('sortCode',()=>side.puzzle(u));bind('manualLink',guide);bind('reviewLink',review);bind('sectorLink',()=>page('atlas'));bind('pref',settings);
       bind('gQuiz',()=>gems.hub(u));bind('rover',side.trips)
     }
     bind('extras',tools);bind('goHome',()=>page('home'));
@@ -73,6 +73,7 @@ const Port=(()=>{
       halt();pause();leaveEditor();close();save();body.dataset.page=p;
       for(const b of dock.children)b.setAttribute('aria-current',p===b.dataset.pageId?'page':'false');
       if(p==='atlas'){selected=current().c;zone=area(selected)}
+      if(p==='library')library.open();
       render(p);window.scrollTo(0,0)
     }
     function render(p=body.dataset.page){
@@ -88,19 +89,28 @@ const Port=(()=>{
       if(resume!==current())return enterLevel(resume.id);
       navigate(db.at,db.mode)
     }
-    const sprint=Sprint.create({...api,state,persist,page,mark,resume:goStudy});
+    const library=Library.create({...api,state,persist,top,starfield});
+    const openNote=library.note;
+    function trail(index){
+      page('trail');
+      Trail.open(index,{...api,page,boss,openNote})
+    }
+    bind('courseTrail',()=>trail(current().c));
+    bind('badge',()=>openNote(current()));
+    const factory=Factory.create({...api,state,persist,mark,openNote});
+    const sprint=Sprint.create({...api,state,persist,page,mark,openNote,resume:goStudy});
     function home(){
       const resume=resumeUnit();
       const c=route[resume.c],n=count(c.units),complete=completed()===units.length;
       const episode=String(resume.c+1).padStart(2,'0');
       root.innerHTML='<div class="landscape"><div class="vista"></div>'+starfield+'<button id="greet" aria-label="和豆包说话"></button></div>'+top()+
-        '<div class="landingInfo"><div class="eyebrow"><i></i>第 '+episode+' 章<span></span>'+escape(c.topic)+'</div>'+
+        '<div class="landingInfo"><button id="homeTrail" class="eyebrow" title="查看本章路线"><i></i>第 '+episode+' 章<span></span>'+escape(c.topic)+ico('turn')+'</button>'+
         '<h1>'+escape(c.name)+'</h1>'+
         '<div class="nextLabel"><span>'+(db.trip?'复习中':'第 '+(resume.n+1)+' 关')+' · '+escape(resume.title||resume.topic)+'</span><b>'+n+' <em>/ '+c.units.length+'</em></b></div>'+
         '<div class="ticks" aria-label="本章已完成 '+n+' 关">'+c.units.map(u=>'<i class="'+(db.book[u.id]?.done?'ok':u===resume?'now':'')+'"></i>').join('')+'</div>'+
         '<div class="launchPair">'+action('continue',ico('launch')+(complete?'查看毕业记录':db.trip?'继续复习':!completed()&&!db.at&&!db.mode&&!db.book[0]?.played?'开始探索':'继续探索'))+
         '<button id="goFlash">'+ico('bolt')+(sprint.remaining()?'继续闪练':'5 题闪练')+'</button></div></div>';
-      bind('continue',goStudy);bind('goFlash',sprint.start);
+      bind('homeTrail',()=>trail(resume.c));bind('continue',goStudy);bind('goFlash',sprint.start);
       bind('greet',()=>{music('select');toast(['船长，今天想去哪颗星球？','点开基地的天线，和我去采矿吧！','我叫豆包，星火号的领航员。'][Math.floor(Math.random()*3)])})
     }
     function atlas(){
@@ -115,13 +125,13 @@ const Port=(()=>{
         '<div class="spaceMap">'+starfield+'<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M15 63 '+['C23 63 23 27 38 27','C53 27 49 62 62 62','C76 62 74 25 85 25'].slice(0,nodes.length-1).join(' ')+'"/></svg>'+planets+'</div>'+
         '<div class="folios">'+Array.from({length:Math.ceil((to-from)/4)},(_,i)=>'<button data-folio="'+(from+i*4)+'" aria-pressed="'+(start===from+i*4)+'">'+(from+i*4+1)+'–'+Math.min(to,from+i*4+4)+'</button>').join('')+'</div>'+
         '<div class="mapCaption"><span>第 '+(selected+1)+' 章 · '+count(part.units)+' / '+part.units.length+' 关</span><button id="allLevels">'+ico('grid')+'全部章节</button></div>'+
-        '<h2>'+escape(part.name)+'</h2><p>'+escape(part.topic)+'</p>'+action('land','进入星球')+
+        '<h2>'+escape(part.name)+'</h2><p>'+escape(part.topic)+'</p>'+action('land',ico('map')+'查看学习路线')+
         '<div class="underLinks"><button id="gate">'+ico('crown')+'章节首领</button><button id="puzz">'+ico('puzzle')+'代码拼图</button></div></div>';
       const pick=n=>{selected=n;zone=area(n);music();render()};
       root.querySelectorAll('[data-node]').forEach(b=>b.onclick=()=>pick(+b.dataset.node));
       root.querySelectorAll('[data-region]').forEach(b=>b.onclick=()=>pick(sections[+b.dataset.region][1]));
       root.querySelectorAll('[data-folio]').forEach(b=>b.onclick=()=>pick(+b.dataset.folio));
-      bind('land',()=>chapter(selected));bind('allLevels',()=>map(zone));bind('gate',()=>boss(selected));
+      bind('land',()=>trail(selected));bind('allLevels',()=>map(zone));bind('gate',()=>boss(selected));
       bind('puzz',()=>side.puzzle(part.units.find(u=>!state.puzzles[Cinema.id(u)])||part.units[0]))
     }
     function boss(c){
@@ -136,9 +146,9 @@ const Port=(()=>{
     function base(){
       root.innerHTML=top('星球基地')+'<div class="basePane pane"><div class="outpost">'+buildings.map((name,i)=>'<button data-place="'+i+'"><span>'+name+'</span></button>').join('')+'</div>'+
         '<div class="mapCaption"><b>基地等级 '+(1+state.upgrades.reduce((a,b)=>a+b,0))+'</b><button id="upgrade">'+ico('base')+'升级设施 · '+materials()+' 材料</button></div>'+
-        action('rover',ico('launch')+'豆包探险')+'<div class="underLinks"><button id="tasks">今日任务</button><button id="gallery">作品陈列室</button></div></div>';
+        '<div class="factoryPair">'+action('factory',ico('bolt')+'星能工厂')+action('rover',ico('launch')+'豆包探险')+'</div>'+'<div class="underLinks"><button id="tasks">今日任务</button><button id="gallery">作品陈列室</button></div></div>';
       root.querySelectorAll('[data-place]').forEach((b,i)=>b.onclick=[daily,lab,garage,()=>page('atlas')][i]);
-      bind('rover',side.trips);bind('tasks',daily);bind('upgrade',upgrade);bind('gallery',gallery)
+      bind('factory',factory.hub);bind('rover',side.trips);bind('tasks',daily);bind('upgrade',upgrade);bind('gallery',gallery)
     }
     function upgrade(){
       dialog('升级设施','<p>可用材料 '+materials()+' 份。首次通过一关或拼好一组代码可得 1 份，探险通关可得 2 份。每座设施最多升级三次。</p>'+
@@ -163,7 +173,7 @@ const Port=(()=>{
       dialog('今日任务',Sprint.week(state.days,ico)+
         '<p class="fine">完成任一项即可记录今天的学习。集齐三项，再领 30 XP 和 2 份材料。</p>'+
         row('dailyPass','star','通过一关',d.pass?'完成':'去闯关')+row('dailyGuess','crystal','答对星晶预测',d.guess?'完成':'去预测')+
-        row('dailyGame','bolt','闪练、拼图或探险',d.game?'完成':'去闪练')+action('claim',d.claimed?'今日已领取':ready?'领取补给':'已完成 '+[d.pass,d.guess,d.game].filter(Boolean).length+' / 3')+
+        row('dailyGame','bolt','闪练或小游戏',d.game?'完成':'去闪练')+action('claim',d.claimed?'今日已领取':ready?'领取补给':'已完成 '+[d.pass,d.guess,d.game].filter(Boolean).length+' / 3')+
         (weak?row('dailyRecall','retry','复习一关',escape(weak.topic)):''));
       bind('dailyRecall',()=>api.startReview(weak.id));
       bind('dailyPass',()=>completed()===units.length?api.startReview(current().id):goStudy());
@@ -226,7 +236,7 @@ const Port=(()=>{
         baseRefresh()
       }
     });
-    return {page,award,settle,boss,side}
+    return {page,award,settle,boss,side,openNote,trail}
   }
   return {create}
 })();

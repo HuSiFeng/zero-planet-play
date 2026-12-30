@@ -175,11 +175,12 @@
     }
     document.body.dataset.step=m;
     document.querySelector('.panel').classList.toggle('success',win());
-    $('badge').textContent=win()?'已过关':L.stage!=null?'第 '+(L.id+1)+' 关':'第 '+(L.c+1)+' 章';
+    $('courseTrail').innerHTML=ico('map')+'第 '+(L.c+1)+' 章 · '+(L.n+1)+' / '+part.length;
+    $('badge').innerHTML=ico('cards')+'知识卡';
     $('steps').innerHTML=part.map((u,n)=>'<i class="'+(n===L.n&&!win()?'current':db.book[u.id]?.done?'done':'')+'"></i>').join('');
     $('steps').setAttribute('aria-valuemax',part.length);$('steps').setAttribute('aria-valuenow',progress);
     $('steps').setAttribute('title','本章第 '+(L.n+1)+' 关，共 '+part.length+' 关');
-    $('path').innerHTML=['动画讲解',L.stage==null?'动手试试':'跟着做',L.stage==null?'独立闯关':'闯关训练'].map((label,i)=>'<button data-tab="'+i+'" aria-pressed="'+(i===Math.min(m,2))+'">'+ico(['book','edit',win()?'star':'play'][i])+label+'</button>').join('');
+    $('path').innerHTML=['看讲解','改代码',win()?'已过关':'独立做'].map((label,i)=>'<button data-tab="'+i+'" aria-pressed="'+(i===Math.min(m,2))+'">'+'<span class="stepNum">'+(i<m?ico('check'):i+1)+'</span>'+label+'</button>').join('');
     bind('[data-tab]',(b,i)=>{if(i===db.mode)return;music();navigate(db.at,i,false)});
     $('mission').textContent=m<2?L.topic:L.title;
     $('goal').innerHTML='';$('work').className='';$('feedback').innerHTML='';
@@ -190,7 +191,7 @@
   function teach(){
     const seq=Cinema.frames(L);
     const start=Math.min(S.frame??(S.step?Math.max(0,seq.findIndex(([line])=>line===L.steps[S.step]?.[0]+1)):0),seq.length-1);
-    $('goal').textContent=L.intro;
+    $('goal').textContent=Knowledge.get(L).rule;
     if(L.c>=20&&L.c<=28){
       $('goal').insertAdjacentHTML('beforeend',' <button id="labPack">电脑实操</button>');
       fun('labPack',labPack)
@@ -858,7 +859,7 @@
   $('modal').addEventListener('close',()=>{if(!$('modal').open){endLab();Playback.stop();Crystals.stop();movie?.pause();if(!busy)Lab.cancel()}});
   fun('progress',summary);
 
-  fun('moreCourses',()=>map(1));fun('map',map);fun('badge',()=>chapter(L.c));fun('guide',guide);fun('review',review);
+  fun('moreCourses',()=>port.page('library'));fun('map',map); fun('guide',guide);fun('review',review);
   fun('sound',()=>{db.sound=!db.sound;soundUI();music('select');save()});
   fun('bot',()=>{
     music('select');clearTimeout(timer);

@@ -119,3 +119,23 @@ body[data-page=flash] #view {padding:0;min-height:0}
 #launchStatus button[hidden],#view:has(#launchStatus)+#dock{display:none}
 #view .flashWrap #moreFlash{height:auto;min-height:52px;padding-block:10px}
 .flashWrap #flashCheck:focus:not(:focus-visible){outline:none}
+
+/* A quiet review list, opened only when the learner asks for the details. */
+.flashSlips {margin:0 0 20px;text-align:left;min-width:0;color:#c9d4ee}
+.flashSlips summary {padding:12px 0;min-height:46px;font-weight:650;color:#ffe0a8;cursor:pointer}
+.flashSlips article {border-top:1px solid var(--hair);padding:5px 0 14px;overflow-wrap:anywhere}
+.flashSlips button {min-height:44px;width:100%;text-align:left;justify-content:space-between;gap:9px;padding:5px 0;font-weight:650;color:#eff4ff}
+.flashSlips button small {display:flex;align-items:center;gap:5px;color:var(--mint);font-size:.89rem;white-space:nowrap}
+.flashSlips button .icon {width:16px}
+.recap .flashSlips p,.flashSlips article div {font-size:.94rem;line-height:1.6;margin:2px 0}
+.flashSlips article div {color:var(--dim)}
+.flashSlips code {font:600 .95rem/1.6 var(--mono);color:var(--mint);white-space:pre-wrap}
+.recap .statsBand:has(+ .flashSlips) {margin-bottom:5px}
+.flashWrap .pickBank {grid-template-columns:minmax(0,1fr)}
+.flashWrap .flashBottom {grid-template-columns:minmax(0,1fr)}
+@media(max-width:360px){
+ .flashWrap {padding-inline:max(15px,env(safe-area-inset-left)) max(15px,env(safe-area-inset-right))}
+ .flashType {font-size:.84rem;gap:5px}
+ .flashWrap .flashBrief {gap:11px}
+ .flashSlips button {font-size:.94rem}
+}

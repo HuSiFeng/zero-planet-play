@@ -1,0 +1,62 @@
+[data-page=trail] #dock{display:none}
+[data-page=trail] #view{padding-bottom:0;background:#090f20}
+.trailSky{min-height:100svh;background:radial-gradient(ellipse 44rem 45rem at 50% 14%,#243b7044,transparent),radial-gradient(ellipse 30rem 33rem at 50% 84%,#44347436,transparent),radial-gradient(circle at 20% 30%,#8799ed66 1px,transparent 1.4px) 0 0/109px 137px,radial-gradient(circle at 50% 10%,#acebff44 .9px,transparent 1.3px) 0 0/83px 71px}
+.trailNav{position:sticky;top:0;background:#0a1023eb;backdrop-filter:blur(17px);-webkit-backdrop-filter:blur(17px);padding-top:env(safe-area-inset-top);z-index:4;border-bottom:1px solid var(--hair)}
+.trailSheet,.trailNav>div{width:min(92%,544px);margin:auto}
+.trailNav>div,.trailControls{display:flex;align-items:center;justify-content:space-between}
+.trailNav button,.trailControls button,#trailBoss{min-height:48px;gap:6px;letter-spacing:.015em}
+.trailNav button{color:#dbdef7;min-height:53px;font-size:.97rem}
+.trailNav button .icon{width:19px;height:19px;color:var(--mint)}
+.trailSheet{padding:15px 0 calc(34px + env(safe-area-inset-bottom))}
+.trailHero{display:flex;justify-content:space-between;align-items:center;background:radial-gradient(ellipse 50% 200% at 86% 70%,#6d61de4d,transparent),linear-gradient(110deg,#143346,#202d59 74%,#342e67);padding:15px 18px;border-radius:20px;position:relative;isolation:isolate;box-shadow:inset 0 0 0 1px #8dbde532,0 10px 25px #0108202e;overflow:hidden}
+.trailHero:before,.trailHero:after{content:"";position:absolute;width:210px;height:210px;border-radius:50%;border:1px solid #abbdff21;right:-68px;top:-40px;z-index:-1}
+.trailHero:after{right:-35px;top:-68px;box-shadow:0 0 0 22px #96aded07}
+.trailHeading{flex:1;min-width:0}
+.trailHeading>span{font-size:.86rem;color:#abeedd;letter-spacing:.05em}
+.trailHeading i{font-style:normal;margin:0 3px}
+.trailHeading h1{font-size:clamp(1.24rem,5.75vw,1.78rem);margin:4px 0 9px}
+.trailProgress{font-size:.88rem;display:flex;align-items:center;gap:6px;color:#e1e7ff}
+.trailProgress .icon{width:17px;height:17px}
+.trailProgress progress{margin-left:4px;appearance:none;width:36%;max-width:112px;height:6px;border:0;border-radius:8px;background:#0a172f;overflow:hidden;color:var(--mint);accent-color:var(--mint)}
+.trailProgress progress::-webkit-progress-bar{background:#0a172f}
+.trailProgress progress::-webkit-progress-value{background:var(--mint);border-radius:8px}
+.trailProgress progress::-moz-progress-bar{background:var(--mint);border-radius:8px}
+.trailBot{width:clamp(72px,21vw,91px);overflow:visible;filter:drop-shadow(0 5px 11px #131435a6)}
+.flyingBot{animation:trailFloat 2s ease-in-out infinite alternate}
+@keyframes trailFloat{to{transform:translateY(-3px)}}
+.trailControls{margin:3px 0 2px;font-size:.9rem;padding:0 4px}
+.trailControls button{color:#bac6e2}
+.trailControls .icon{width:16px}
+.trailControls #trailNext .icon,#trailBoss .icon:last-child{transform:rotate(180deg)}
+.trailControls button:disabled{opacity:.32}
+#trailNote{color:var(--mint)}
+#trailNote .icon{width:20px}
+.trailRoad{position:relative;isolation:isolate;--disc:clamp(53px,15vw,64px)}
+.trailRoad ol{padding:0;margin:0;list-style:none}
+.trailLine{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#3f547c;stroke-width:3.5;stroke-dasharray:3 10;stroke-linecap:round;z-index:-1}
+.trailLine .flown{stroke:#58d2c5}
+.trailStep{height:var(--stride);position:relative}
+.trailStep button{position:absolute;top:50%;left:calc(var(--x) - var(--disc)/2);width:calc(100% - var(--x) + var(--disc)/2);margin-top:-39px;min-height:78px;justify-content:flex-start;gap:clamp(14px,4vw,24px);text-align:left}
+.trailStep.onRight button{left:0;width:calc(var(--x) + var(--disc)/2);flex-direction:row-reverse;text-align:right}
+.trailDisc{position:relative;display:grid;place-items:center;flex:none;width:var(--disc);height:calc(var(--disc)*.88);border-radius:50%;font:700 1.08rem var(--mono);background:linear-gradient(155deg,#34496f,#222f52);border:2px solid #576a954f;color:#b5c6e3;box-shadow:inset 0 2px #829cd333,0 6px #182342,0 9px 7px #06091e99;transition:transform .18s}
+.trailDisc .icon{width:27px;height:27px}
+.trailCaption{display:flex;flex:1;flex-direction:column;gap:1px;min-width:0;line-height:1.38;overflow-wrap:anywhere}
+.trailCaption small{color:#9baece;font-size:.81rem}
+.trailCaption strong{color:#d6e0f9;font-size:1.01rem;font-weight:600}
+#view .trailStep button:active .trailDisc{transform:translateY(3px)}
+.trailStep button:focus-visible .trailDisc,.trailStep button:hover .trailDisc{transform:translateY(-3px)}
+.trailStep.lastStop .trailDisc{color:#ffd98e;background:linear-gradient(135deg,#66466e,#412748);box-shadow:inset 0 2px #fdc0d438,0 6px #2a1e3a;border-color:#ae7585}
+.trailStep.lastStop small{color:#ffcd80}
+.trailStep.arrived .trailDisc{color:#ffe294;background:linear-gradient(145deg,#715a30,#403251);border-color:#bf9249;box-shadow:inset 0 2px #ffe37a40,0 6px #422f33}
+.trailStep.arrived .icon{width:31px;height:31px}
+.trailStep.atStop .trailDisc{color:#103446;background:linear-gradient(150deg,#a1ffeb,#39dec4);border-color:#8effea;box-shadow:inset 0 2px 0 #cbfff3,0 6px #178c8c,0 7px 22px #61f6d143}
+.trailStep.atStop .trailDisc:after{content:"";position:absolute;inset:-10px -10px -15px;border:2px solid #61ecd78c;border-radius:50%;animation:trailPulse 1.9s infinite alternate ease-in-out}
+@keyframes trailPulse{to{transform:scale(1.07);opacity:.35}}
+.trailStep.atStop small{color:var(--mint)}
+.trailStep.atStop strong{color:white;font-size:1.1rem}
+.trailStep:nth-child(6n+2):before,.trailStep:nth-child(6n+5):before{content:"";position:absolute;width:clamp(48px,15vw,80px);aspect-ratio:44/38;right:4%;top:0;transform:translateY(-50%);background:url(orbit.svg) center/contain no-repeat;filter:drop-shadow(0 0 18px #916bfc66);opacity:.86;z-index:-1}
+.trailStep:nth-child(6n+5):before{left:5%;top:100%;transform:translateY(-50%) rotate(-10deg);filter:hue-rotate(140deg) drop-shadow(0 0 18px #e88dff55)}
+.trailStep:nth-child(4n+2):after{content:"";position:absolute;width:3px;height:3px;left:10%;bottom:-4px;background:#eefaff;box-shadow:-3px 0 #7c94e2,3px 0 #7c94e2,0 3px #7c94e2,0 -3px #7c94e2,0 0 15px 3px #7c94e288;z-index:-1}
+#trailBoss{color:#ffdd94;display:flex;margin:14px auto 0;font-size:.96rem}
+@media(max-width:359px){.trailHero{padding:13px}.trailCaption small{font-size:.78rem}.trailCaption strong{font-size:.96rem}.trailHeading>span{font-size:.79rem}}
+@media(prefers-reduced-motion:reduce){.trailStep.atStop .trailDisc:after,.flyingBot{animation:none}}
