@@ -10,9 +10,9 @@ const Port=(()=>{
     const persist=()=>{try{localStorage.setItem(key,JSON.stringify(state))}catch{toast('浏览器无法保存本次记录')}};
     const completed=()=>count(units);
     const crystals=()=>Number($('crystalCount').textContent);
-    const today=()=>state.days[new Date().toLocaleDateString('sv-SE')]??={};
-    const mark=k=>{today()[k]=true;persist()};
-    const experience=()=>completed()*30+Object.keys(state.puzzles).length*10+Object.keys(state.trips).length*50+Object.values(state.days).filter(d=>d.claimed).length*30;
+    const today=()=>state.days[Sprint.dateKey()]??={};
+    const mark=k=>{const day=today();day[k]=true;if(k==='flash')day.game=true;persist()};
+    const experience=()=>Object.values(state.days).filter(d=>d.flash).length*25+completed()*30+Object.keys(state.puzzles).length*10+Object.keys(state.trips).length*50+Object.values(state.days).filter(d=>d.claimed).length*30;
     const level=()=>1+Math.floor(experience()/120);
     const materials=()=>1+completed()+Object.keys(state.puzzles).length+Object.keys(state.trips).length*2+Object.values(state.days).filter(d=>d.claimed).length*2-state.upgrades.reduce((n,v)=>n+v*(v+1)/2,0);
     const bind=(id,f)=>{const b=$(id);if(b)b.onclick=f};
@@ -30,9 +30,24 @@ const Port=(()=>{
     }
     preferences();
     function settings(){
-      dialog('设置',Phone.entry(row)+row('audioToggle',db.sound?'sound':'mute','游戏音效',db.sound?'开启':'关闭')+row('motionToggle','galaxy','减少动态效果',state.calm?'开启':'关闭')+
+      dialog('设置',row('cacheInfo','check','离线课程','<span data-orbit-offline></span>')+Phone.entry(row)+row('sharePlanet','share','分享零号星球','免登录链接')+row('audioToggle',db.sound?'sound':'mute','游戏音效',db.sound?'开启':'关闭')+row('motionToggle','galaxy','减少动态效果',state.calm?'开启':'关闭')+
         '<p class="fine">学习记录保存在本机，换设备前请导出存档。'+($('save').dataset.saved==='false'?'当前存储空间不足或不可用。':'')+'</p>');
       Phone.bind({dialog,bind,save,persist,settings});
+      bind('cacheInfo',()=>{
+        const info=window.OrbitOffline;
+        const detail={ready:'课程和运行环境已存到这个浏览器。断网时也能在这里打开游戏。清理网站数据后需重新下载。',error:'有些资源没有下载完整，请联网后点重试。',loading:'正在保存课程和运行环境。你可以继续学习，等状态变为“可离线学习”后再断网。',updating:'新版已经下载，关闭本站所有页面后再打开即可使用。',unsupported:'当前环境不支持离线缓存，请用 Safari 或 Chrome 访问本站。'};
+        dialog('离线课程','<p>'+detail[info?.state||'unsupported']+'</p><button class="primary" id="cacheBack">'+(info?.state==='error'?'重试下载':'返回设置')+'</button>');
+        bind('cacheBack',()=>{info?.retry();settings()})
+      });
+      bind('sharePlanet',async()=>{
+        const url=new URL('./',location.href).href;
+        try{
+          if(navigator.share)await navigator.share({title:'零号星球 · Python 闯关',url});
+          else{await navigator.clipboard.writeText(url);$('sharePlanet').querySelector('small').textContent='已复制链接'}
+        }catch(e){
+          if(e.name!=='AbortError')dialog('分享零号星球','<p>复制下面的链接，无需登录即可打开。</p><pre>'+escape(url)+'</pre>')
+        }
+      });
       bind('audioToggle',()=>{$('sound').click();settings()});
       bind('motionToggle',()=>{state.calm=!state.calm;preferences();persist();settings()})
     }
@@ -49,7 +64,11 @@ const Port=(()=>{
     dock.innerHTML=pages.map((p,i)=>'<button data-page-id="'+p+'">'+ico(icons[i])+'<span>'+names[i]+'</span></button>').join('');
     for(const b of dock.children)b.onclick=()=>{if(b.dataset.pageId!==body.dataset.page){music();page(b.dataset.pageId)}};
     const starfield='<div class="stardust" aria-hidden="true">'+Array.from({length:41},(_,i)=>'<i style="left:'+((i*53.21)%100)+'%;top:'+((i*i*3.7)%83)+'%;animation-delay:-'+i*.38+'s"></i>').join('')+'</div>';
-    const top=title=>'<div class="topline"><div class="wordmark">'+(title||'<img src="orbit.svg" alt="">零号星球')+'</div><div><button id="gemTotal" aria-label="星晶挑战">'+ico('crystal')+'<b>'+crystals()+'</b></button><button id="set" aria-label="设置">'+ico('settings')+'</button></div></div>';
+    function dayButton(){
+      const n=Sprint.streak(state.days);
+      return '<button id="streak" aria-label="今日任务，连续学习 '+n+' 天" class="'+(today().pass&&today().game&&today().guess&&!today().claimed?'claimable':'')+'">'+ico('fire')+'<b>'+n+'</b></button>'
+    }
+    const top=title=>'<div class="topline"><div class="wordmark">'+(title||'<img src="orbit.svg" alt="">零号星球')+'</div><div>'+(!title?dayButton():'')+'<button id="gemTotal" aria-label="星晶挑战">'+ico('crystal')+'<b>'+crystals()+'</b></button><button id="set" aria-label="设置">'+ico('settings')+'</button></div></div>';
     function page(p){
       halt();pause();leaveEditor();close();save();body.dataset.page=p;
       for(const b of dock.children)b.setAttribute('aria-current',p===b.dataset.pageId?'page':'false');
@@ -58,10 +77,20 @@ const Port=(()=>{
     }
     function render(p=body.dataset.page){
       ({home,atlas,base,pilot})[p]?.();
+      bind('streak',daily);
       bind('gemTotal',()=>gems.hub(current()));bind('set',settings)
     }
+    const resumeUnit=()=>db.mode===3&&!db.trip&&db.at+1<units.length?units[db.at+1]:current();
+    function goStudy(){
+      music('select');
+      const resume=resumeUnit();
+      if(completed()===units.length){page('home');return summary()}
+      if(resume!==current())return enterLevel(resume.id);
+      navigate(db.at,db.mode)
+    }
+    const sprint=Sprint.create({...api,state,persist,page,mark,resume:goStudy});
     function home(){
-      const resume=db.mode===3&&!db.trip&&db.at+1<units.length?units[db.at+1]:current();
+      const resume=resumeUnit();
       const c=route[resume.c],n=count(c.units),complete=completed()===units.length;
       const episode=String(resume.c+1).padStart(2,'0');
       root.innerHTML='<div class="landscape"><div class="vista"></div>'+starfield+'<button id="greet" aria-label="和豆包说话"></button></div>'+top()+
@@ -69,8 +98,9 @@ const Port=(()=>{
         '<h1>'+escape(c.name)+'</h1>'+
         '<div class="nextLabel"><span>'+(db.trip?'复习中':'第 '+(resume.n+1)+' 关')+' · '+escape(resume.title||resume.topic)+'</span><b>'+n+' <em>/ '+c.units.length+'</em></b></div>'+
         '<div class="ticks" aria-label="本章已完成 '+n+' 关">'+c.units.map(u=>'<i class="'+(db.book[u.id]?.done?'ok':u===resume?'now':'')+'"></i>').join('')+'</div>'+
-        action('continue',ico('launch')+(complete?'查看毕业记录':db.trip?'继续复习':!completed()&&!db.at&&!db.mode&&!db.book[0]?.played?'开始探索':'继续探索'))+'</div>';
-      bind('continue',()=>{music('select');if(complete)return summary();if(resume!==current())return enterLevel(resume.id);navigate(db.at,db.mode)});
+        '<div class="launchPair">'+action('continue',ico('launch')+(complete?'查看毕业记录':db.trip?'继续复习':!completed()&&!db.at&&!db.mode&&!db.book[0]?.played?'开始探索':'继续探索'))+
+        '<button id="goFlash">'+ico('bolt')+(sprint.remaining()?'继续闪练':'5 题闪练')+'</button></div></div>';
+      bind('continue',goStudy);bind('goFlash',sprint.start);
       bind('greet',()=>{music('select');toast(['船长，今天想去哪颗星球？','点开基地的天线，和我去采矿吧！','我叫豆包，星火号的领航员。'][Math.floor(Math.random()*3)])})
     }
     function atlas(){
@@ -129,11 +159,15 @@ const Port=(()=>{
     }
     function daily(){
       const d=today(),ready=d.pass&&d.guess&&d.game;
-      dialog('今日任务','<p>每天完成三项任务，可领取 30 经验和 2 份材料。</p>'+
-        row('dailyPass','star','通过一关',d.pass?'完成':'去闯关')+row('dailyGuess','crystal','预测正确一次',d.guess?'完成':'去预测')+
-        row('dailyGame','puzzle','完成拼图或探险',d.game?'完成':'去拼图')+action('claim',d.claimed?'今日已领取':'领取补给'));
-      bind('dailyPass',()=>{const t=units.find(u=>!db.book[u.id]?.done);if(t)enterLevel(t.id);else api.startReview(current().id)});
-      bind('dailyGuess',()=>gems.ask(current()));bind('dailyGame',()=>side.puzzle(current()));
+      const weak=reviewList().find(u=>db.book[u.id]?.review)||reviewList()[0];
+      dialog('今日任务',Sprint.week(state.days,ico)+
+        '<p class="fine">完成任一项即可记录今天的学习。集齐三项，再领 30 XP 和 2 份材料。</p>'+
+        row('dailyPass','star','通过一关',d.pass?'完成':'去闯关')+row('dailyGuess','crystal','答对星晶预测',d.guess?'完成':'去预测')+
+        row('dailyGame','bolt','闪练、拼图或探险',d.game?'完成':'去闪练')+action('claim',d.claimed?'今日已领取':ready?'领取补给':'已完成 '+[d.pass,d.guess,d.game].filter(Boolean).length+' / 3')+
+        (weak?row('dailyRecall','retry','复习一关',escape(weak.topic)):''));
+      bind('dailyRecall',()=>api.startReview(weak.id));
+      bind('dailyPass',()=>completed()===units.length?api.startReview(current().id):goStudy());
+      bind('dailyGuess',()=>gems.ask(current()));bind('dailyGame',sprint.start);
       $('claim').disabled=!ready||!!d.claimed;
       bind('claim',()=>{mark('claimed');music('yes');baseRefresh();daily()})
     }
@@ -154,11 +188,11 @@ const Port=(()=>{
       const n=experience(),done=completed(),r=reviewList();
       root.innerHTML=top('我的航行')+'<div class="pane statsPane"><div class="profile"><div class="portrait"></div><div><small>Lv.'+level()+' · '+(level()>20?'星际工程师':level()>5?'领航员':'见习船长')+'</small><h2>'+done+' / 500 关</h2></div></div>'+
         '<div class="xp"><i style="width:'+n%120/1.2+'%"></i></div><div class="xpText">'+n+' XP · 距升级还差 '+(120-n%120)+' XP</div>'+
-        row('daily','compass','今日任务',['pass','game','guess'].filter(k=>today()[k]).length+' / 3')+row('tree','galaxy','技能树',units.filter(u=>mastered(db.book[u.id])).length+' 关已掌握')+
+        row('daily','fire','连续学习 '+Sprint.streak(state.days)+' 天','今日任务 '+['pass','game','guess'].filter(k=>today()[k]).length+' / 3')+row('pilotFlash','bolt','5 题闪练',sprint.remaining()?'剩 '+sprint.remaining()+' 题':today().flash?sprint.completed()+' / 200 组':'首轮 +25 XP')+row('tree','galaxy','技能树',units.filter(u=>mastered(db.book[u.id])).length+' 关已掌握')+
         row('weak','retry','复习本',r.length?'待复习 '+r.length+' 关':'暂无待复习')+
         row('awards','star','学习进度',done+' 颗星')+row('myGems','crystal','星晶挑战',crystals()+' / 200')+
         row('gallery','book','作品陈列室')+row('handbook','trace','Python 手册')+'</div>';
-      bind('daily',daily);bind('tree',tree);bind('weak',review);bind('awards',summary);bind('myGems',()=>gems.hub(current()));bind('gallery',gallery);bind('handbook',guide)
+      bind('pilotFlash',sprint.start);bind('daily',daily);bind('tree',tree);bind('weak',review);bind('awards',summary);bind('myGems',()=>gems.hub(current()));bind('gallery',gallery);bind('handbook',guide)
     }
     function tree(){
       const stats=route.map((c,i)=>({c,i,d:count(c.units),miss:c.units.filter(u=>db.book[u.id]?.review).length,m:c.units.filter(u=>mastered(db.book[u.id])).length}));
@@ -178,12 +212,20 @@ const Port=(()=>{
       if(trip)return;
       const end=u.n===route[u.c].units.length-1;
       const list=$('work').querySelector('.terminal');
-      const detail=document.createElement('details');detail.innerHTML='<summary>查看我的代码</summary>';list.replaceWith(detail);detail.append(list);
+      if(u.c){const detail=document.createElement('details');detail.innerHTML='<summary>查看我的代码</summary>';list.replaceWith(detail);detail.append(list)}
       const earned=1+Number(!!state.clean[u.id])+Number(!!state.puzzles[Cinema.id(u)]);
       $('goal').insertAdjacentHTML('beforeend','<div class="prize">'+(end?Array.from({length:3},(_,i)=>'<i class="'+(i<earned?'lit':'')+'">'+ico('star')+'</i>').join(''):'')+
         (s.previous?'已完成练习':'+30 XP　+1 材料')+'</div>');
       if(end){$('work').insertAdjacentHTML('beforeend',row('endGate','crown','章节首领',earned+' / 3 星'));bind('endGate',()=>boss(u.c))}
     }
+    let shownDate=Sprint.dateKey();
+    document.addEventListener('visibilitychange',()=>{
+      if(!document.hidden&&shownDate!==Sprint.dateKey()){
+        shownDate=Sprint.dateKey();
+        if($('claim')&&$('modal').open)daily();
+        baseRefresh()
+      }
+    });
     return {page,award,settle,boss,side}
   }
   return {create}

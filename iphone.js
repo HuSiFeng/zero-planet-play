@@ -56,8 +56,8 @@ const Phone=(()=>{
   function bind({dialog,bind,save,persist,settings}){
     bind('iphoneGuide',()=>{
       dialog('安装零号星球','<div id="phoneCard"><img alt="" src="icon-180.png" width="68" height="68"><div><b>零号星球</b><small>iPhone · 主屏幕网页 App</small></div></div>'+
-        '<ol class="phoneSteps"><li>在 iPhone 上用 <b>Safari</b> 打开本站，登录有访问权限的账号。</li><li>点页面菜单中的 <b>共享</b>，选择 <b>添加到主屏幕</b>。</li><li>如有 <b>作为网页 App 打开</b> 选项，请保持开启，再点 <b>添加</b>。</li></ol>'+
-        '<p class="fine">需联网打开。若已有进度，请先导出一份存档，安装后在设置中导入。</p><button class="primary" id="transferNow">迁移学习进度</button>');
+        '<ol class="phoneSteps"><li>在 iPhone 上用 <b>Safari</b> 打开本站，无需登录。</li><li>点页面菜单中的 <b>共享</b>，选择 <b>添加到主屏幕</b>。</li><li>如有 <b>作为网页 App 打开</b> 选项，请保持开启，再点 <b>添加</b>。</li></ol>'+
+        '<p class="fine">首次请联网打开。安装后从桌面启动，在设置中确认“可离线学习”。已有进度请先导出，安装后再导入。</p><button class="primary" id="transferNow">迁移学习进度</button>');
       bind('transferNow',backup)
     });
     bind('backup',backup);

@@ -1,0 +1,112 @@
+/* Interactive first-chapter exercises. Keep the code and its result in one console. */
+.firstExp {
+  --indicator: #c5b6ff;
+  --beam: #64ebd1;
+  font-size: 1rem;
+}
+.firstExp[data-state="error"] { --indicator: #ffbb99; --beam: #ffbb99; }
+.firstExp[data-state="done"] { --indicator: var(--mint); }
+#content .firstExp p { color: #e0e9ff; margin-bottom: 15px; }
+.firstExp .terminal { background: #0a1225; border-color: #334460; }
+.firstExp .srcLine small { width: 2.25rem; line-height: 1.95; }
+.firstExp .listing { font-size: 1rem; line-height: 1.65; padding: 12px 0; }
+.firstExp .srcLine code { font-family: var(--mono); }
+.firstExp .srcLine.marked { background: #9584fa12; }
+.expScreen {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  padding: 12px 15px;
+  border-top: 1px solid #263453;
+  background: #111f38;
+  overflow: hidden;
+}
+.expScreen span {
+  flex: none;
+  color: #bac9e6;
+  font-size: .85rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.expScreen span::before {
+  content: "";
+  height: 8px;
+  width: 3px;
+  margin-inline: 4px;
+  box-shadow: -4px 0 var(--beam),4px 0 var(--beam);
+  background: var(--beam);
+  transform: scaleY(1.4);
+  clip-path: polygon(-4px 32%,0 32%,0 0,100% 0,100% 24%,7px 24%,7px 75%,100% 75%,100% 100%,0 100%,0 67%,-4px 67%);
+}
+.expScreen code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 600 1.08rem/1.45 var(--mono);
+  color: var(--beam);
+}
+.expSwitches { margin-block: 18px; display: grid; gap: 8px; }
+.expRow { display: flex; align-items: stretch; gap: 6px; }
+.expRow span {
+  display: flex;
+  align-items: center;
+  width: 3.5rem;
+  font-size: .9rem;
+  color: #c9d5ee;
+}
+.expRow button {
+  flex: 1;
+  min-height: 44px;
+  min-width: 0;
+  padding: 4px 3px;
+  color: #d9e2fb;
+  background: #202d47;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: .94rem;
+}
+.expRow button[aria-pressed="true"] {
+  background: #382f61;
+  border-color: #aa99fa;
+  color: #f4efff;
+  font-weight: 650;
+}
+.expExplain { color: #c8d5ed; line-height: 1.58; font-size: .94rem; }
+.expExplain strong { color: var(--indicator); padding-right: .6em; }
+.expReturn {
+  width: 100%;
+  margin-top: 16px;
+  min-height: 46px;
+  color: #dce6fd;
+  border: 1px solid #465673;
+  border-radius: 12px;
+  font-weight: 650;
+}
+.firstExp[data-state="done"] .expReturn { background: var(--mint); color: #092928; border-color: transparent; }
+.expLive { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+@media (max-width: 365px) {
+  .expRow span { width: 2.9rem; }
+  .expRow button { font-size: .875rem; }
+  .expRow { gap: 4px; }
+  .firstExp .listing { font-size: .92rem; }
+  .firstExp .srcLine small { width: 1.8rem; }
+  .expSwitches { margin-block: 12px; }
+}
+@media (max-height: 620px) {
+  #content .firstExp p { margin-bottom: 8px; }
+  .firstExp .listing { padding: 6px 0; }
+  .expScreen { padding-block: 7px; }
+  .expSwitches { margin-block: 10px; }
+  .expReturn { margin-top: 8px; min-height: 44px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.calm) .expScreen code { animation: expReadout .25s ease-out; }
+  body:not(.calm) .firstExp[data-state="done"] .expExplain strong {
+    display: inline-block;
+    animation: expReadout .3s ease-out;
+  }
+}
+@keyframes expReadout {
+  from { opacity: .35; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
+}

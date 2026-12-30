@@ -23,7 +23,7 @@ body:not([data-page=study])>header,body:not([data-page=study])>main,body[data-pa
 [data-page=home] #view{display:flex;flex-direction:column;justify-content:space-between;min-height:max(100svh,580px);background:#070d1d}
 .landscape,.vista,.stardust{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .landscape{bottom:var(--nav-h)}
-.vista{left:21%;background:url(landing.png) 50% 47% /cover no-repeat;mask-image:linear-gradient(90deg,transparent,#000 47%)}
+.vista{left:21%;background:url(landing.webp) 50% 47% /cover no-repeat;mask-image:linear-gradient(90deg,transparent,#000 47%)}
 .landscape:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#090e1d 0%,transparent 23%,transparent 80%,#070f2469),linear-gradient(90deg,#090e1d 0%,#090e1d88 27%,transparent 59%)}
 .stardust i{position:absolute;width:2px;height:2px;background:#e3edff;border-radius:50%;box-shadow:0 0 6px 1px #a4d6ff;animation:twinkle 4s ease alternate infinite}
 .stardust i:nth-child(3n){width:3px;height:3px}
@@ -73,7 +73,7 @@ body:not([data-page=study])>header,body:not([data-page=study])>main,body[data-pa
 .underLinks{justify-content:space-around;margin-top:8px}
 .underLinks button{color:#ccdaef}
 .basePane{max-width:min(70svh,620px)}
-.outpost{position:relative;aspect-ratio:1.04;background:url(base.png) center top /cover;border-radius:24px;box-shadow:0 16px 42px #050a184d}
+.outpost{position:relative;aspect-ratio:1.04;background:url(base.webp) center top /cover;border-radius:24px;box-shadow:0 16px 42px #050a184d}
 .outpost button{position:absolute;left:3%;width:44%;height:41%;top:7%;align-items:end}
 .outpost button:nth-child(even){left:53%}
 .outpost button:nth-child(n+3){top:49%}
@@ -81,7 +81,7 @@ body:not([data-page=study])>header,body:not([data-page=study])>main,body[data-pa
 .outpost button:hover span{color:var(--mint);border-color:var(--mint)}
 .basePane .mapCaption{border:none;margin:10px 0}
 .profile{gap:18px}
-.portrait{height:88px;width:88px;border-radius:50%;background:url(landing.png) 48% 56% / 432% auto;border:2px solid #8faffb63}
+.portrait{height:88px;width:88px;border-radius:50%;background:url(landing.webp) 48% 56% / 432% auto;border:2px solid #8faffb63}
 .profile h2{font-size:1.85rem;margin-top:4px}
 .profile small,.xpText{font-size:.93rem;color:#b8c7ee}
 .xp{height:6px;background:#293653;overflow:hidden;margin:19px 0 10px;border-radius:10px}

@@ -9,6 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="零号星球">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
+  <link rel="preload" as="image" href="icon-180.png">
   <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
   <meta name="description" content="和豆包一起学 Python。40 章 500 关，从第一行代码到 SQL、数据分析和独立项目。">
@@ -21,12 +22,17 @@
   <link rel="stylesheet" href="study.css">
   <link rel="stylesheet" href="cinema.css">
   <link rel="stylesheet" href="orbit.css">
-  <link rel="preload" as="image" href="landing.png">
+  <link rel="preload" as="image" href="landing.webp" fetchpriority="high">
   <link rel="stylesheet" href="iphone.css">
+  <link rel="stylesheet" href="experiments.css">
+  <link rel="stylesheet" href="sprint.css">
 </head>
 <body data-page="home">
 <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
 <symbol id="i-crystal" viewBox="0 0 24 24"><g stroke="none" shape-rendering="crispEdges"><path fill="#6d4ed9" d="M5 3h14v2h2v3h2v4h-2v2h-2v2h-2v2h-2v2h-2v2h-2v-2H9v-2H7v-2H5v-2H3v-2H1V8h2V5h2z"/><path fill="#c7a6ff" d="M5 3h14v2h2v3h2v2H1V8h2V5h2z"/><path fill="#9b78ff" d="M1 10h7l4 12-1-1zM12 3h7v2h2v3h2v2h-6z"/><path fill="#efeaff" d="M8 10l4-7 5 7zM5 5h4v2H7v2H5z"/><path fill="#d594ff" d="M8 10h9l-5 12z"/></g></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path fill="currentColor" stroke-linejoin="round" d="M14 2 4 14h7l-1 8 10-12h-7z"/></symbol>
+<symbol id="i-fire" viewBox="0 0 24 24"><path fill="#ff9055" stroke="none" d="M12 0q0 4-5 9Q5 8 5 6C-1 16 5 23 12 23c10 0 14-13 0-23"/><path fill="#ffe286" stroke="none" d="M12 10c0 4-5 4-4 9 1 5 9 4 9-1 0-3-2-5-5-8"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M6 10H4v11h16V10h-2"/></symbol>
 <symbol id="i-trace" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m7 9 3 3-3 3m6 0h4"/></symbol>
 <symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
 <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 5 3 11l6 6M3 11h11c4.6 0 6.5 2.7 6.5 7"/></symbol>
@@ -54,7 +60,11 @@
 <symbol id="i-puzzle" viewBox="0 0 24 24"><path d="M3 4h6a3 3 0 1 1 6 0h5v6a3 3 0 1 0 0 6v5h-6a3 3 0 1 0-6 0H3v-6a3 3 0 1 0 0-6Z"/></symbol>
 </svg>
 <div id="port">
-  <div id="view"></div>
+  <div id="view"><section id="launchStatus" role="status">
+    <img src="icon-180.png" alt="" width="78" height="78">
+    <strong>零号星球</strong><span>正在装载课程…</span>
+    <button hidden type="button">重新加载</button>
+  </section></div>
   <nav id="dock" aria-label="主导航"></nav>
 </div>
 <header><div class="nav">
@@ -94,6 +104,19 @@
 <div class="modalHead"><h2 id="modalTitle"></h2><button id="close" class="iconBtn" aria-label="关闭"><svg class="icon"><use href="#i-close"/></svg></button></div>
 <div id="content"></div>
 </dialog>
+<script>
+  (()=>{
+    const box=document.getElementById('launchStatus');
+    function retry(){
+      if(!box.isConnected)return;
+      box.querySelector('span').textContent='连接有些慢，请检查网络。';
+      const btn=box.querySelector('button');
+      btn.hidden=false;btn.onclick=()=>location.reload()
+    }
+    const timer=setTimeout(retry,14000);
+    window.addEventListener('load',()=>{clearTimeout(timer);retry()},{once:true})
+  })();
+</script>
 <script src="route.js"></script>
 <script src="traces.js"></script>
 <script src="playback.js"></script>
@@ -108,6 +131,9 @@
 <script src="concepts.js"></script>
 <script src="expedition.js"></script>
 <script src="iphone.js"></script>
+<script src="offline.js"></script>
+<script src="drills.js"></script>
+<script src="sprint.js"></script>
 <script src="port.js"></script>
 <script src="game.js"></script>
 </body></html>

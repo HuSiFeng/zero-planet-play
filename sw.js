@@ -1,0 +1,105 @@
+// Run "node sw.js --build" in the published tree after changing the web app.
+// Each install gets a complete, verified snapshot, including the two local runtimes.
+'use strict';
+const version = '9gTmRgVgJiyMOwMMIW';
+const files = {"academy.css":"IdkDKLB9tW9lhpEZRqucNgpKSBrqjy01gT18N+BR6ig=","base.webp":"9dXaku5PZ9WruZaX1nmyoXlUzUPWe/OwRyJrlP2l3ZU=","cinema.css":"uBEuGgf/xnx5BbfR1avYXcmoCVIwnJhOEUcz7RUBOQ4=","cinema.js":"C79s5lDqTiy9W4rD+u8nRUOwgKLWzAtEqTWlI1qxXZ0=","comfort.css":"D+WDU0a7Ttu6gavhr7XXNX2u0U+UijutrEANbA6Bc2I=","concepts.js":"y6BBW4ZgAFipaTgmu1pN8HLslurkUvTHmB8X4uEzakk=","crystals.js":"T1ogUQrNJn1CZ+z/8KhXQggwuSBMN7bnDjjpQTWdfZM=","drills.js":"eZuojnXH+R6n+x6Iz79UiXACMbqepWmRrerZ3CtNm18=","expedition.js":"dW89S7YceI1jL6Z9cAcw4IbFZApq4d/VL6t9+QQWQBA=","experiments.css":"x6ZVj2v+17rLpDgnca+TzdEAgKUk3isbjuVgIAy0FO4=","focus.css":"SK4H4TJM9liW+JrKshvzrw/RV0MuIaHkXfT6mEttxVc=","focus.js":"lk47H7p/h6shI5tlaQ9P7DTzJw/2Xw+aJDiKotPyljQ=","game.js":"aMfGFktOakNVqc12TRusy5hswyseJD1eV13H8sRGKYI=","icon-180.png":"k2084mVNStP58uBv87tHiAIvMliKqSC39a+fWyeO4U0=","icon-192.png":"6ERvRycrlwgSL095pieaSAqHR/0enajdbCm1ysZaPOw=","icon-512.png":"9gSRGQaLwQxA1KvzaO+kIPNx2DRxzU0v9CSMKHe4go4=","index.html":"VwfWnKi3dWN4om8uyY+VqX0xja9+NnG7v34muKWY5+E=","input.js":"uQLlIiU8xFniywOEgye1FO4dTf83OvzKjTjq4VqiLeU=","iphone.css":"CD46HknX7HT8z4oRpCZI/Olxa1rXIayNXjhRXYD/WwQ=","iphone.js":"OE0SGiFBoExlwEPFWe2zY6neXZ3pcv4ddFdhGRHySxs=","landing.webp":"MyHZkqvzwA7TuUccr3J2BHC/kDxmiUJCpaFA/LCMbU0=","lessons.js":"RPyWEyPHGHAD4ZcQINIIgiUuM6dxQK7oXqnAh1FLCq8=","manifest.webmanifest":"Zv7HMFm1kzl7NU/MdYf+vvrl8arHDbb5m/capWU0+Hc=","offline.js":"3Cuh963s0cmjGkWxtAyYPtCA0PRS2aj8PFZQph+KvfY=","orbit-lab.zip":"5hQQcNcrdmM06Rutnsrm34MmCROya826Ijm6I3NQNrw=","orbit.css":"hSP6fvR1Y/q6h70kgAKmuFqY7eH7cQJABWh8Q4LhJBk=","orbit.svg":"MuaikqsOMw3sWKFKntJG4oz+ZzhYYzN2uoSDVUOq2Lk=","playback.js":"SL5blKeHNKPTjPXbDwgfF3J+Y6yZVgMhC+mH/XAIWnU=","port.js":"Z4R1pK01ndltaxcaqdFILDjAQ7VdJYcMmeiD2TAjKuc=","python.js":"nvGZKria4xZ2B746U4ozxEgyCzAyzsp4OLv6RumkqyI=","route.js":"NHvJRUlAxrbKFUN869qduUHwAOuRlUXpUT2RHkrOWgQ=","runner.js":"5sW2AROL1mZFpY0g+LAgev4/FjE/wbQfQNilBGjWlWc=","runtime.js":"IpNfDxf22Y8ITT8MNDGrNsagl4IgLbPvBjDmxpN258E=","sprint.css":"X7h6+YQyDUytJM1aM1FQ4tCdIDpeOH0fc3pd88oTPoA=","sprint.js":"hGZPou4mtqYAVmAh9Jio/yB5SN3JwHeaSyeYjCrs6Qg=","sql-runner.js":"2we5EUegtaEyvw6haj54CzQcopCD4HKvzfyyOGKmkP0=","study.css":"lcNCL3upwRAf9alaR4aDtPSB3UucT0U2o5QeeKM4cEY=","style.css":"sQpFhtpSWA3IY52gMo6svNtAZDCAtwg6UZ/LAkpicwk=","traces.js":"HVHTrzX4+lo2EzPvU7Rcc47RktygB40UYxWPVDbXH9Q=","vendor/brython.js":"ojWS09MJcEIR3Xpy/9hlL/II+sxJq3d5ni+tBhodkOI=","vendor/brython_stdlib.js":"MKW4M/HnNeRaympqhzPtNe4XEojAG/6GYPeaT60R89Y=","vendor/sql-asm.js":"yDvqwWeunBrwdUSVVbHbaLJLUoDQ/GXB96xNHNEDRZ0=","world.js":"y8uWsXvaSdZ2FFOVNlIWjKYFTr6d4x4EFtuB3ExFpQc="};
+
+if (typeof module === 'object' && module.exports) {
+  if (process.argv[2] !== '--build') throw Error('Use node sw.js --build');
+  const fs = require('node:fs');
+  const hash = data => require('node:crypto').createHash('sha256').update(data).digest('base64');
+  process.chdir(__dirname);
+  const names = fs.readdirSync('.').concat(fs.readdirSync('vendor').map(p => 'vendor/' + p));
+  const snapshot = {};
+  for (const path of names.sort()) {
+    if (path === 'sw.js' || !/\.(?:html|webmanifest|css|js|png|jpe?g|webp|avif|svg|woff2?|zip|mp3|ogg|wav)$/.test(path)) continue;
+    const data = fs.readFileSync(path);
+    // Match both a Windows checkout and GitHub Pages' LF-normalized files.
+    snapshot[path] = hash(isText(path) ? data.toString('utf8').replace(/\r\n/g, '\n') : data);
+  }
+  const source = fs.readFileSync(__filename, 'utf8').replace(/\r\n/g, '\n')
+    .replace(/^const files = .*;$/m, () => 'const files = ' + JSON.stringify(snapshot) + ';')
+    .replace(/^const version = .*;$/m, "const version = '';");
+  const id = hash(source).slice(0, 18);
+  fs.writeFileSync(__filename, source.replace(/^const version = .*;$/m, "const version = '" + id + "';"));
+  console.log(Object.keys(snapshot).length, 'offline assets, version', id);
+} else {
+  serve();
+}
+
+function isText(path) {
+  return /\.(?:html|webmanifest|js|css|svg)$/.test(path);
+}
+
+function serve() {
+  const root = self.registration.scope;
+  const prefix = 'planet:' + root + ':';
+  const name = prefix + version;
+  const paths = Object.keys(files);
+  const urls = new Map(paths.map(path => [new URL(path, root).href, path]));
+  const digest = async data => btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256', data))));
+
+  async function download(path, fresh = false) {
+    const url = new URL(path, root);
+    if (fresh) url.searchParams.set('revision', files[path]);
+    const response = await fetch(url, {redirect:'error', cache:fresh ? 'reload' : 'default'});
+    if (response.status !== 200) throw Error('Offline resource unavailable: ' + path);
+    const bytes = await response.clone().arrayBuffer();
+    if (await digest(bytes) === files[path]) return response;
+    if (isText(path) && new Uint8Array(bytes).includes(13)) {
+      const text = new TextDecoder('utf-8',{ignoreBOM:true}).decode(bytes);
+      if (await digest(new TextEncoder().encode(text.replace(/\r\n/g, '\n'))) === files[path]) return response;
+    }
+    if (!fresh) return download(path, true);
+    throw Error('Offline version mismatch: ' + path);
+  }
+
+  // Cache writes are isolated from the active release. A retry resumes verified files.
+  let operation;
+  async function prepare(repair) {
+    if (operation) return operation;
+    operation = (async () => {
+      const cache = await caches.open(name);
+      const present = new Set((await cache.keys()).map(request => request.url));
+      const missing = paths.filter(path => !present.has(root + path));
+      if (!repair) return !missing.length;
+      const queue = async () => {
+        while (missing.length) {
+          const path = missing.shift();
+          await cache.put(root + path, await download(path));
+        }
+      };
+      const results = await Promise.allSettled(Array.from({length:4}, queue));
+      return results.every(result => result.status === 'fulfilled');
+    })();
+    try { return await operation; } finally { operation = null; }
+  }
+
+  self.addEventListener('install', event => {
+    event.waitUntil(prepare(true).then(ok => {
+      if (!ok) throw Error('Offline resources incomplete');
+    }));
+  });
+  // No skipWaiting. An open lesson keeps its own scripts until all its tabs close.
+  self.addEventListener('activate', event => {
+    event.waitUntil((async () => {
+      await self.clients.claim();
+      const old = (await caches.keys()).filter(key => key.startsWith(prefix) && key !== name);
+      await Promise.allSettled(old.map(key => caches.delete(key)));
+    })());
+  });
+  self.addEventListener('message', event => {
+    if (event.data?.type !== 'orbit-cache-check' || !event.ports[0]) return;
+    event.waitUntil(prepare(event.data.repair).catch(() => false).then(ok => event.ports[0].postMessage(ok)));
+  });
+  self.addEventListener('fetch', event => {
+    const req = event.request;
+    if (req.method !== 'GET' || req.headers.has('Range')) return;
+    const url = new URL(req.url);
+    url.search = url.hash = '';
+    const path = url.href === root ? 'index.html' : urls.get(url.href);
+    if (!path) return;
+    event.respondWith(caches.match(root + path, {cacheName:name, ignoreVary:true})
+      .catch(() => undefined).then(hit => hit || fetch(req)));
+  });
+}

@@ -50,7 +50,7 @@
   
   const fun=(id,fn)=>{if($(id))$(id).onclick=fn};
   const bind=(selector,fn)=>document.querySelectorAll(selector).forEach((b,i)=>b.onclick=()=>fn(b,i));
-  const answer=u=>u.c?u.answer:u.answerCode;
+  const answer=u=>u.quiz?u.target:u.c?u.answer:u.answerCode;
   
   const getInput=t=>t.setup||t.after||t.stdin.join('\n');
   const sampleTitle=t=>t.sql?'本组数据表':t.setup?'已给变量，直接使用':t.after?'系统调用，无需抄写':'输入，逐行用 input() 读取';
@@ -208,8 +208,8 @@
     const visual=Concepts.has(L.c);
     fun('playDemo',()=>L.sql?tables():Playback.open(L,{dialog,listing,ico,escape}));
     $('work').insertAdjacentHTML('beforeend','<details class="scriptNotes"><summary>讲解笔记</summary>'+L.steps.map(([line,note])=>'<p><b>第 '+(line+1)+' 行</b> '+escape(note)+'</p>').join('')+'</details>');
-    $('work').querySelector('.scriptNotes').insertAdjacentHTML('beforebegin','<button id="learnPlay">'+ico(visual?'trace':'puzzle')+(visual?'互动演示':'代码拼图')+'</button>');
-    fun('learnPlay',()=>visual?Concepts.open(L.c,{dialog,listing,escape}):port.side.puzzle(L))
+    $('work').querySelector('.scriptNotes').insertAdjacentHTML('beforebegin','<button id="learnPlay">'+ico(visual?'trace':'puzzle')+(visual?L.c?'互动演示':'动手实验':'代码拼图')+'</button>');
+    fun('learnPlay',()=>visual?Concepts.open(L.c,{dialog,listing,escape,u:L}):port.side.puzzle(L))
   }
   function reveal(el){
     requestAnimationFrame(()=>{
@@ -375,28 +375,46 @@
     return api
   }
   function practice(){
+    if(!L.sql&&document.body.dataset.page==='study')Lab.warm();
     const [from,to]=L.change;
     const modified=L.demo.replace(from,to);
-    $('goal').innerHTML='试着把 <code>'+escape(from)+'</code> 换成 <code>'+escape(to)+'</code>，再运行，看看哪一步变了。';
+    $('goal').innerHTML=Crystals.prompt(L,escape)+'，运行后对比两次输出。';
     if(L.sql){$('goal').insertAdjacentHTML('beforeend',' <button id="exampleTables">查看数据表</button>');fun('exampleTables',tables)}
-    const editing=editor(S.lab??L.demo,v=>{S.lab=v;if(S.tested){S.tested=false;buttons()}},false);
+    const editing=editor(S.lab??L.demo,v=>{S.lab=v;S.tested=false;buttons()},false);
     $('work').insertAdjacentHTML('beforeend','<div class="compare">'+outLine(L.base,'原来输出')+'<button id="swap">一键修改</button></div>');
     function buttons(){
-      actions('回看讲解',()=>navigate(db.at,0,false),S.tested?(L.stage===0?'开始填空':'独立闯关'):ico('play')+'运行看看',()=>S.tested?navigate(db.at,2,false):tryIt());
+      const original=($('entry').value.trim()===L.demo.trim());
+      const applied=$('entry').value===modified;
+      $('swap').textContent=applied?'撤回修改':'一键修改';
+      const next=S.tested&&!original;
+      actions('回看讲解',()=>navigate(db.at,0,false),
+        next?(L.stage===0?'开始填空':'独立闯关'):S.tested?'修改并运行':ico('play')+'运行看看',()=>{
+          if(next)return navigate(db.at,2,false);
+          if(S.tested)$('swap').click();
+          tryIt()
+        });
     }
     fun('swap',()=>{
       leaveEditor();const a=$('entry');
-      if(a.value===modified)return;
-      const i=a.value.indexOf(from);
-      if(i<0)editing.replace(modified,0,a.value.length);
-      else editing.replace(to,i,i+from.length);
+      const i=L.demo.indexOf(from);
+      if(a.value===modified)editing.replace(from,i,i+to.length);
+      else if(a.value.slice(i,i+from.length)===from&&a.value.slice(0,i)===L.demo.slice(0,i))editing.replace(to,i,i+from.length);
+      else if(a.value!==L.demo&&a.value.trim()!==L.demo.trim()){
+        message('保留了你的改动。可以直接运行，或先点「还原」再用一键修改。');return
+      }else editing.replace(modified,0,a.value.length);
       music('select')
     });
     if(S.tested)showTry();
     buttons();
     function showTry(){
       $('feedback').className='good';
-      $('feedback').innerHTML=outLine(S.labResult,'现在输出')+'<p>'+escape(S.lab===modified?L.effect:S.lab===L.demo||S.lab==null?'原例运行成功。点「一键修改」就能比较另一个版本。':'改动已运行。对照上面的原结果，试着用自己的话说说原因。')+'</p>'
+      const original=(S.lab??L.demo).trim()===L.demo.trim();
+      const same=S.labResult===L.base;
+      const before=L.base.split('\n');
+      const output=(S.labResult||'（没有输出）').split('\n').map((line,i)=>
+        line===before[i]?escape(line):'<mark>'+escape(line)+'</mark>').join('\n');
+      const note=original?'原例运行成功。点「修改并运行」，观察输出哪里变了。':S.lab===modified?L.effect:same?'代码变了，输出没变。试着换一个值再运行。':'标亮的是有变化的输出。想一想，是哪一行代码改变了它？';
+      $('feedback').innerHTML='<div class="output"><span>现在输出</span><code>'+output+'</code></div><p>'+escape(note)+'</p>'
     }
     async function tryIt(){
       const src=$('entry').value;
@@ -626,7 +644,8 @@
     const pending=reviewList().find(u=>u.id<db.at&&u.id!==L.id);
     if(pending&&L.n%3===2)$('work').insertAdjacentHTML('beforeend','<button class="reviewNow" id="revisit">'+ico('retry')+'回顾前面的难点 · '+escape(pending.topic)+'</button>');
     fun('revisit',()=>startReview(pending.id));
-    actions(ico('retry')+'再练一次',()=>retry(db.at),total===units.length?'查看毕业记录':db.at===units.length-1?'查看学习进度':isEnd()?'进入第 '+(L.c+2)+' 章':units[db.at+1]?.stage?'下一关 · '+lessonName(units[db.at+1]):'下一关',()=>{
+    const nextTitle=units[db.at+1]?.title;
+    actions(ico('retry')+'再练一次',()=>retry(db.at),total===units.length?'查看毕业记录':db.at===units.length-1?'查看学习进度':isEnd()?'进入第 '+(L.c+2)+' 章':units[db.at+1]?.stage?'下一关 · '+lessonName(units[db.at+1]):nextTitle?.length<=5?'下一关 · '+escape(nextTitle):'下一关',()=>{
       if(total===units.length||db.at===units.length-1)return summary();
       music();enterLevel(db.at+1)
     })
@@ -856,5 +875,5 @@
   });
   const port=Port.create({$,ico,escape,dialog,close,save,music,db,units,count,reviewList,mastered,map,chapter,summary,review,lab,guide,gems,enterLevel,navigate,listing,syntax,sections,area,startReview,halt,leaveEditor,pause:()=>movie?.pause(),current:()=>L});
   soundUI();navigate(db.at,db.mode,false);
-  if(!direct)port.page('home');Lab.warm()
+  if(!direct)port.page('home')
 })();

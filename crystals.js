@@ -44,6 +44,13 @@ const Crystals=(()=>{
     const other=v?distractors[Cinema.id(u)]:['"早安"\n"出发"','"月亮"\n\'月亮\'','北极\n8','5\n5','极光\n极光','嗨 2','6\n6','pilot收到'][Cinema.id(u)];
     return shuffle([...new Set([correct,v?u.base:u.alt,...(other?[other]:[])])])
   }
+  function prompt(u,escape){
+    const [from,to]=u.change;
+    const at=u.demo.indexOf(from);
+    const line=u.demo.slice(0,at).split('\n').length;
+    const repeat=u.demo.indexOf(from,at+from.length)!==-1;
+    return (repeat?'只把第 '+line+' 行的第一个 ':'把 ')+'<code>'+escape(from)+'</code> 换成 <code>'+escape(to)+'</code>'
+  }
   function create({stats,dialog,listing,ico,escape,music,close,practice,units}){
     const all=concepts(units),gem=ico('crystal');
     function comparison(){
@@ -96,11 +103,11 @@ const Crystals=(()=>{
         const src=v?u.demo.replace(...u.change):u.demo,correct=v?u.alt:u.base;
         const opts=choices(u,v);
         const changed=u.demo.slice(0,u.demo.indexOf(u.change[0])).split('\n').length-1;
-        const prompt=single?'把 <code>'+escape(u.change[0])+'</code> 换成 <code>'+escape(u.change[1])+'</code>，':'';
+        const lead=single?prompt(u,escape)+'，':'';
         dialog(single?'预测输出':'星晶挑战 · '+(index+1)+' / '+set.length,
           (single?'':'<div class="trail" aria-hidden="true">'+trail()+'</div>')+
           '<div class="gemHeader"><strong>'+escape(u.topic)+'</strong><span>'+gem+' '+data.chain+' 连对</span></div>'+
-          '<p>'+prompt+(u.sql?'查询结果是什么？':'屏幕会显示什么？')+'</p>'+
+          '<p>'+lead+(u.sql?'查询结果是什么？':'屏幕会显示什么？')+'</p>'+
           (u.sql?'<details class="queryData"><summary>查看数据表</summary><pre>'+escape(u.fixture.setup)+'</pre></details>':'')+
           '<div class="terminal questionCode">'+listing(src,single?changed:-1)+'</div>'+
           '<div class="answers">'+opts.map((s,i)=>'<button><small>'+'ABC'[i]+'</small><code>'+escape(s)+'</code></button>').join('')+'</div>'+
@@ -153,5 +160,5 @@ const Crystals=(()=>{
     update();
     return {hub,ask:u=>run(u,[u],true),has:u=>data.topics[Cinema.id(u)]?.won}
   }
-  return {create,stop,choices}
+  return {create,stop,choices,prompt}
 })();
