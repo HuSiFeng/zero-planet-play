@@ -12,7 +12,7 @@ const Port=(()=>{
     const crystals=()=>Number($('crystalCount').textContent);
     const today=()=>state.days[Sprint.dateKey()]??={};
     const mark=k=>{const day=today();day[k]=true;if(k==='flash')day.game=true;persist()};
-    const experience=()=>Courses.earned(state)*10+gates.wins()*20+factory.wins()*15+Object.values(state.days).filter(d=>d.flash).length*25+completed()*30+Object.keys(state.puzzles).length*10+Object.keys(state.trips).length*50+Object.values(state.days).filter(d=>d.claimed).length*30;
+    const experience=()=>Courses.xp(state)+gates.wins()*20+factory.wins()*15+Object.values(state.days).filter(d=>d.flash).length*25+completed()*30+Object.keys(state.puzzles).length*10+Object.keys(state.trips).length*50+Object.values(state.days).filter(d=>d.claimed).length*30;
     const level=()=>1+Math.floor(experience()/120);
     const materials=()=>1+gates.medals()+completed()+Object.keys(state.puzzles).length+Object.keys(state.trips).length*2+Object.values(state.days).filter(d=>d.claimed).length*2-state.upgrades.reduce((n,v)=>n+v*(v+1)/2,0);
     const bind=(id,f)=>{const b=$(id);if(b)b.onclick=f};
@@ -89,7 +89,7 @@ const Port=(()=>{
       if(resume!==current())return enterLevel(resume.id);
       navigate(db.at,db.mode)
     }
-    const openList=num=>{page('library');library.showCourses(num)};
+    const openList=(num,lesson)=>{page('library');library.showCourses(num,lesson)};
     const library=Library.create({...api,state,persist,top,starfield,mark,openList});
     const openNote=library.note;
     function trail(index){
@@ -238,7 +238,7 @@ const Port=(()=>{
         baseRefresh()
       }
     });
-    return {page,award,settle,boss,side,openNote,trail,openList,playGates:()=>{page('base');gates.hub()}}
+    return {page,award,settle,boss,side,openNote,trail,openList,playFlash:sprint.start,playGates:()=>{page('base');gates.hub()}}
   }
   return {create}
 })();

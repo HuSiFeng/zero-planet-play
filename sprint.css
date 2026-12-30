@@ -139,3 +139,8 @@ body[data-page=flash] #view {padding:0;min-height:0}
  .flashWrap .flashBrief {gap:11px}
  .flashSlips button {font-size:.94rem}
 }
+
+.flashSlips .flashQuestion{margin:0;padding:0 0 8px}
+.flashSlips .flashQuestion summary{padding:9px 0;color:#bbd6ff;font-size:.9rem;cursor:pointer}
+.flashQuestion pre{margin:9px 0;max-height:28svh;overflow:auto;background:#0b1427;border-radius:10px;padding:11px;font:500 .9rem/1.55 var(--mono);color:#c3d8ff;white-space:pre-wrap;overflow-wrap:anywhere}
+.flashSlips .flashQuestion code{color:#ffbaa2}

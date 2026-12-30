@@ -58,3 +58,26 @@
  .textbook b{font-size:1.04rem}
  .textbook button{font-size:.8rem;padding:6px}
 }
+
+.proofHelp{font-size:.91rem;color:#bdcceb;overflow-wrap:anywhere;margin-bottom:8px;line-height:1.6}
+#shortLesson .proofHelp summary{min-height:40px;padding:8px 0;color:#b6d8fa;cursor:pointer}
+.proofHelp code,.probeChange code,.shortCompare code,.probeCase code{white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--mono);font-size:.93rem;color:#eeeaff}
+.proofTitle,.shortCompare,.probeCase{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.proofTitle{font-size:.97rem;line-height:1.5;margin:8px 0}
+.proofTitle span{color:#ffdb98;white-space:nowrap;font-size:.86rem}
+.probeChange{padding:9px 11px;background:#1d2e4d;border-radius:10px;margin:8px 0 12px;color:var(--mint);overflow-wrap:anywhere}
+#shortLesson .terminal+.predictKeys{margin-top:13px}
+.shortCompare{align-items:stretch;margin:9px 0}
+.shortCompare>div{flex:1;min-width:0;background:#332735;border-radius:9px;padding:9px 12px;font-size:.82rem;color:#ffb199}
+.shortCompare>div+div{background:#153337;color:#94f5d3}
+.shortCompare code,.probeCase code{display:block;line-height:1.5;max-height:18svh;overflow:auto;margin-top:3px}
+.probeCase{border-bottom:1px solid var(--hair);padding:7px 0}
+.probeCase code:first-child{color:#abbeeb;max-width:62%}
+.probeCase code:last-child{color:var(--mint)}
+.probeWeak{font-size:.88rem;line-height:1.5;color:#c9bfff;margin-top:12px}
+.probeHint{color:#bbdbee;margin:9px 0;line-height:1.6;font-size:.94rem;overflow-wrap:anywhere}
+.probeHint .icon{width:19px;height:19px;color:var(--gold);margin-right:5px}
+#shortResult.shortNotice:not(:empty){border-top:1px solid #424d6b;padding-top:3px}
+#shortLesson .predictKeys button code{min-width:0}
+#shortSample .proofHelp[open]{padding-bottom:4px}
+#shortLesson .shortRail span{white-space:nowrap}

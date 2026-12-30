@@ -878,7 +878,8 @@
   soundUI();navigate(db.at,db.mode,false);
   if(!direct){
     const params=new URLSearchParams(location.search);
-    if(params.has('course'))port.openList(params.get('course'));
+    if(params.has('course'))port.openList(params.get('course'),Number(params.get('lesson')));
+    else if(params.get('play')==='flash')port.playFlash();
     else if(params.get('play')==='gates')port.playGates();
     else port.page('home')
   }

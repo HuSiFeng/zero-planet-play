@@ -47,7 +47,7 @@ const Drills = (() => {
       case 1:
         switch (kind) {
           case 0: return output("print('"+spot+"')",spot,["'"+spot+"'",quote(spot)],'单引号也能标记文字的范围，输出只有里面的字。');
-          case 1: return choose('哪句的引号能配成一对？','',"print('"+who+"')",["print('"+who+'")','print("'+who+"')"],
+          case 1: return choose('要显示「'+who+'」，哪句的引号能配成一对？','',"print('"+who+"')",["print('"+who+'")','print("'+who+"')"],
             '开头用英文单引号，结尾也要用英文单引号。');
           case 2: return puzzle('用双引号拼出显示「'+spot+'」的指令','',['print(', '"'+spot, '"', ')'],
             '文字前后的两个英文双引号属于同一对。');
@@ -306,14 +306,26 @@ const Drills = (() => {
     }
     if (kind===3) return repair(u,src,seed);
     const changes = alt ? [before,after] : [after,before];
-    const code = kind===4 ? comment+changes[0]+' → '+changes[1]+'\n'+src : src;
+    // For a counterfactual show the original program, never the result of the edit.
+    let code=src,changeLine=-1;
+    if(kind===4){
+      const at=u.demo.indexOf(before);
+      const prefix=u.demo.slice(0,at),suffix=u.demo.slice(at+before.length);
+      const line=prefix.split('\n').length,part=prefix.split('\n').at(-1);
+      const occurrence=part.split(changes[0]).length;
+      const position=occurrence>1?'第 '+occurrence+' 处':'';
+      code=comment+'第 '+(line+1)+' 行'+position+'  '+changes[0]+' → '+changes[1]+'\n'+prefix+changes[0]+suffix;
+      changeLine=line
+    }
     const title = u.sql ? '查询会返回什么？' : '屏幕上会显示什么？';
     const choices = [wrong];
     if (/^-?\d+$/.test(right) && /^-?\d+$/.test(wrong)) {
       const nearby = String(+right+1);
       choices.push(nearby===wrong ? String(+right-1) : nearby);
     }
-    return choose(kind===4?'只改一处后，结果是什么？':title,code,right,choices,why);
+    const question=choose(kind===4?'按注释修改下方原代码，结果是什么？':title,code,right,choices,why);
+    if(kind===4)question.changeLine=changeLine;
+    return question;
   }
   return {make};
 })();

@@ -1,6 +1,6 @@
 // Each run gets fresh module state. Tests never share the learner's namespace.
 function runLesson(B,job){
-  const exercise=job.source, plans=job.tests.map(t=>[t.setup||'',t.after||'',t.stdin||[]]);
+  const plans=job.tests.map(t=>[t.setup||'',t.after||'',t.stdin||[],t.variant??job.source]);
   const harness=`
 import sys
 class Capture:
@@ -14,7 +14,7 @@ class Capture:
     def flush(self):
         pass
 
-def execute_one(setup, after, stdin):
+def execute_one(setup, after, stdin, source):
     old = sys.stdout
     log = Capture()
     sys.stdout = log
@@ -28,7 +28,7 @@ def execute_one(setup, after, stdin):
         if setup:
             exec(setup, scope)
         phase = "work"
-        exec(compile(${JSON.stringify(exercise)}, "<learner>", "exec"), scope)
+        exec(compile(source, "<learner>", "exec"), scope)
         phase = "test"
         if after:
             exec(after, scope)

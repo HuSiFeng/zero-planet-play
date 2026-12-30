@@ -102,6 +102,16 @@ const Sprint=(()=>{
     }).join('');
     return '<div class="orbitWeek"><div><b>'+ico('fire')+'连续学习 '+n+' 天</b><small>最近 7 天</small></div><div>'+cells+'</div></div>'
   }
+  function attempts(session,index){
+    const saved=session.tries?.[index];
+    return Number.isSafeInteger(saved)&&saved>0?saved:Number(session.misses.includes(index))
+  }
+  function item(session,index){
+    const misses=attempts(session,index);
+    // First retry changes the example. Further retries switch the task as well.
+    const kind=misses<2?index:(index+misses-1)%5;
+    return {kind,seed:session.seed+misses,misses}
+  }
   function create(api){
     const {$,ico,escape,listing,music,units,current,db,state,reviewList,persist,mark,page,resume}=api;
     const topics=units.filter(u=>!u.stage);
@@ -129,9 +139,21 @@ const Sprint=(()=>{
     const number=u=>Cinema.id(units[topic(u)]);
     const cleared=u=>[1,2].includes(book[number(u)]);
     const completed=()=>topics.filter(cleared).length;
+    // Each completed set advances one turn. A repeated mistake needs two
+    // clean reviews on separate turns. Familiar topics then space out.
+    const memory=state.flashMemory??={round:0,items:{}};
+    const history=id=>memory.items[number(units[id])]||{};
+    function priority(id){
+      const m=history(id),key=number(units[id]);
+      const debt=m.debt||(book[key]>=2?1:0);
+      const due=m.due??memory.round;
+      const lag=memory.round-due;
+      return (lag>=0?100:0)+debt*12+Math.min(60,lag)-(m.last===memory.round?2:0)
+    }
     function nextUnit(){
       const anchor=number(current());
-      return topics.slice(anchor).find(u=>!cleared(u))||topics.find(u=>!cleared(u))||topics[anchor]
+      return topics.slice(anchor).find(u=>!cleared(u))||topics.find(u=>!cleared(u))||
+        topics.slice().sort((a,b)=>priority(b.id)-priority(a.id))[0]
     }
     function fresh(){
       const at=nextUnit().id;
@@ -142,11 +164,28 @@ const Sprint=(()=>{
         if(book[number(u)]>=2)weak.add(u.id)
       }
       weak.delete(at);prior.delete(at);
-      const pick=arr=>arr[Math.floor(Math.random()*arr.length)]??at;
-      const review=pick([...(weak.size?weak:prior)]);
-      // First visit to a topic: keep 3 activities together, mix one or two familiar examples in.
-      const drill=pick([...prior].filter(id=>id!==review));
-      return {version:1,seed:Math.floor(Math.random()*1e9),ids:[at,review,at,drill,at],todo:[0,1,2,3,4],misses:[],chain:0}
+      const pick=arr=>shuffle(arr).sort((a,b)=>priority(b)-priority(a))[0]??at;
+      const due=[...weak].filter(id=>(history(id).due??0)<=memory.round);
+      const review=pick(due.length?due:[...prior]);
+      const rest=[...prior].filter(id=>id!==review);
+      const prereq=Connections.before[number(units[at])].map(i=>topics[i].id);
+      const related=rest.filter(id=>prereq.includes(id));
+      const repeat=rest.filter(id=>weak.has(id)&&priority(id)>=100);
+      const drill=pick(repeat.length?repeat:related.length?related:rest);
+      return {version:1,seed:Math.floor(Math.random()*1e9),ids:[at,review,at,drill,at],todo:[0,1,2,3,4],misses:[],chain:0,tries:[]}
+    }
+    function recordSet(session){
+      const round=++memory.round;
+      for(const id of new Set(session.ids)){
+        const key=number(units[id]),old=history(id);
+        const errors=session.misses.filter(i=>session.ids[i]===id).reduce((total,i)=>total+attempts(session,i),0);
+        const debt=errors?Math.min(2,(old.debt||0)+errors):Math.max(0,(old.debt||(book[key]>=2?1:0))-1);
+        const level=errors||debt?0:Math.min(3,(old.level||0)+1);
+        memory.items[key]={last:round,debt,level,due:round+[0,1,3,7][level]};
+        if(id===session.ids[0]||cleared(units[id]))book[key]=debt?2:1;
+        else if(debt)book[key]=3;
+        else delete book[key]
+      }
     }
     function start(){
       music('select');
@@ -172,8 +211,12 @@ const Sprint=(()=>{
         return '<details class="flashSlips"><summary>本轮错题小结 · '+session.misses.length+' 题</summary>'+
           session.misses.map(i=>{
             const u=units[session.ids[i]],original=Drills.make(u,i,session.seed);
+            const bank=original.parts||original.options;
+            const choice=Array.isArray(session.slips?.[i])?session.slips[i].map(k=>bank[k]).join(''):'';
             return '<article><button data-flash-note="'+i+'"><span>'+escape(u.topic)+' · '+kinds[i]+'</span>'+
-              '<small>'+ico('book')+'温习</small></button><p>'+escape(explain(u,i,original,session.slips?.[i]))+'</p>'+
+              '<small>'+ico('book')+'温习</small></button>'+
+              '<details class="flashQuestion"><summary>回看原题 · 错 '+attempts(session,i)+' 次</summary><b>'+escape(original.title)+'</b>'+
+              (original.code?'<pre>'+escape(original.code)+'</pre>':'')+(choice?'<div>你的答案 <code>'+escape(choice)+'</code></div>':'')+'</details><p>'+escape(explain(u,i,original,session.slips?.[i]))+'</p>'+
               '<div>原题答案 <code>'+escape(original.correct)+'</code></div></article>'
           }).join('')+'</details>'
       }
@@ -204,17 +247,18 @@ const Sprint=(()=>{
       }
       function question(){
         const index=session.todo[0],u=units[session.ids[index]],retry=session.misses.includes(index);
-        // Only one transfer per item. A second miss keeps the same variation.
-        const q=Drills.make(u,index,session.seed+Number(retry));
+        const {kind,seed,misses}=item(session,index);
+        const q=Drills.make(u,kind,seed);
         const puzzle=!!q.parts;
-        const changed=q.code?.split('\n').findIndex(s=>s.includes('▢'))??-1;
-        const head=(retry?'变式回练 · ':'')+kinds[index];
+        const changed=q.changeLine??q.code?.split('\n').findIndex(s=>s.includes('▢'))??-1;
+        const head=(misses>1?'换个问法 · ':retry?'变式回练 · ':'')+kinds[kind];
+        const reason=book[number(u)]>=2?'易错回练':Connections.before[number(units[session.ids[0]])].includes(number(u))?'先修回顾':'温习';
         const bank=q.parts||q.options,order=shuffle(bank.map((_,i)=>i));
         if(puzzle&&order.map(i=>bank[i]).join('')===q.correct)order.push(order.shift());
         const values=order.map(i=>bank[i]);
         const lesson=u.sql?'<details class="flashData"><summary>查看数据表</summary><pre>'+escape(u.fixture.setup)+'</pre></details>':'';
         root.innerHTML='<div class="flashWrap">'+heading()+
-          '<section class="flashMain"><div class="flashTopic"><span>闪练 '+String(number(u)+1).padStart(2,'0')+' · '+escape(u.topic)+'</span><button id="flashHelp">'+ico('play')+'看讲解</button></div><div class="flashBrief"><img src="icon-180.png" width="68" height="68" alt=""><div><div class="flashType">'+ico(retry?'retry':'bolt')+head+(index!==0&&u.id!==session.ids[0]&&!retry?' · 温习':'')+'</div>'+
+          '<section class="flashMain"><div class="flashTopic"><span>闪练 '+String(number(u)+1).padStart(2,'0')+' · '+escape(u.topic)+'</span><button id="flashHelp">'+ico('play')+'看讲解</button></div><div class="flashBrief"><img src="icon-180.png" width="68" height="68" alt=""><div><div class="flashType">'+ico(retry?'retry':'bolt')+head+(index!==0&&u.id!==session.ids[0]&&!retry?' · '+reason:'')+'</div>'+
           '<h1 id="flashTitle" tabindex="-1">'+escape(q.title)+'</h1></div></div>'+lesson+
           (q.code?'<div class="terminal">'+listing(q.code,changed)+'</div>':'')+
           (puzzle?'<div class="flashLine" id="assembled" aria-label="已拼代码"></div>':'')+
@@ -268,6 +312,8 @@ const Sprint=(()=>{
           delete session.pick;
           session.todo.shift();
           if(!ok){
+            if(!Array.isArray(session.tries))session.tries=[];
+            session.tries[index]=misses+1;
             if(!retry){
               session.misses.push(index);
               if(!Array.isArray(session.slips))session.slips=[];
@@ -279,13 +325,7 @@ const Sprint=(()=>{
           const done=!session.todo.length;
           const bonus=done&&!state.days[dateKey()]?.flash;
           if(done){
-            for(const id of new Set(session.ids)){
-              const missed=session.misses.some(j=>session.ids[j]===id);
-              const key=number(units[id]);
-              if(id===session.ids[0]||cleared(units[id]))book[key]=missed?2:1;
-              else if(missed)book[key]=3;
-              else delete book[key]
-            }
+            recordSet(session);
             delete state.sprint;mark('flash')
           }else persist();
           score();
@@ -297,12 +337,12 @@ const Sprint=(()=>{
           if(puzzle)$('assembled').querySelectorAll('button').forEach(b=>{b.disabled=true;b.className=ok?'right':'wrong'});
           music(ok?'yes':'no');
           const heading=ok?(retry?'这次答对了！':session.chain>1?session.chain+' 连对！':'答对了！'):
-            retry?'再看一下这一步':session.todo.length>1?'稍后换个例子再练':'换个例子再试';
+            retry?'再换个问法试试':session.todo.length>1?'稍后换个例子再练':'换个例子再试';
           note.className=ok?'yes':'no';
           note.innerHTML='<strong>'+ico(ok?'check':'bulb')+heading+'</strong>'+
             (!ok?'<div>正确答案 <code>'+escape(q.correct)+'</code></div>':'')+
-            '<p>'+escape(ok?q.why:explain(u,index,q,pick))+'</p>';
-          check.textContent=done?'查看成绩':!ok&&session.todo.length===1?(retry?'重试这题':'换个例子'):'继续';
+            '<p>'+escape(ok?q.why:explain(u,kind,q,pick))+'</p>';
+          check.textContent=done?'查看成绩':!ok&&session.todo.length===1?(retry?'换种题型':'换个例子'):'继续';
           check.onclick=()=>done?finish(bonus):question();
           check.focus({preventScroll:true});
           requestAnimationFrame(()=>{if(check.isConnected)check.scrollIntoView({block:'nearest'})})
@@ -312,5 +352,5 @@ const Sprint=(()=>{
     }
     return {start,remaining,completed}
   }
-  return {dateKey,streak,week,create}
+  return {dateKey,streak,week,create,item}
 })();

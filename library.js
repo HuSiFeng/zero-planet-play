@@ -106,7 +106,7 @@ const Library=(()=>{
       [...$('bookFilters').children].forEach((b,i)=>b.onclick=()=>{tab=i;if(i===4)return courses.select(null);list()});
       change();window.scrollTo(0,0)
     }
-    return {open,note,showCourses:num=>{tab=4;courses.select(num)}}
+    return {open,note,showCourses:(num,lesson)=>{tab=4;courses.select(num,lesson)}}
   }
   return {create}
 })();
