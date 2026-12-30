@@ -29,10 +29,10 @@ const Port=(()=>{
       body.classList.toggle('calm',!!state.calm)
     }
     preferences();
-    function settings(){
+    function settings(start){
       dialog('设置',row('cacheInfo','check','离线课程','<span data-orbit-offline></span>')+Phone.entry(row)+row('sharePlanet','share','分享零号星球','免登录链接')+row('audioToggle',db.sound?'sound':'mute','游戏音效',db.sound?'开启':'关闭')+row('motionToggle','galaxy','减少动态效果',state.calm?'开启':'关闭')+
         '<p class="fine">学习记录保存在本机，换设备前请导出存档。'+($('save').dataset.saved==='false'?'当前存储空间不足或不可用。':'')+'</p>');
-      Phone.bind({dialog,bind,save,persist,settings});
+      Phone.bind({dialog,bind,save,persist,settings,live:()=>[db,Crystals.forBackup(),state],openBackup:start==='transfer'});
       bind('cacheInfo',()=>{
         const info=window.OrbitOffline;
         const detail={ready:'课程和运行环境已存到这个浏览器。断网时也能在这里打开游戏。清理网站数据后需重新下载。',error:'有些资源没有下载完整，请联网后点重试。',loading:'正在保存课程和运行环境。你可以继续学习，等状态变为“可离线学习”后再断网。',updating:'新版已经下载，关闭本站所有页面后再打开即可使用。',unsupported:'当前环境不支持离线缓存，请用 Safari 或 Chrome 访问本站。'};
@@ -238,7 +238,8 @@ const Port=(()=>{
         baseRefresh()
       }
     });
-    return {page,award,settle,boss,side,openNote,trail,openList,playFlash:sprint.start,playGates:()=>{page('base');gates.hub()}}
+    const transfer=()=>{page('home');settings('transfer')};
+    return {page,award,settle,boss,side,openNote,trail,openList,transfer,playFlash:sprint.start,playGates:()=>{page('base');gates.hub()}}
   }
   return {create}
 })();

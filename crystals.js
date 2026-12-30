@@ -160,5 +160,5 @@ const Crystals=(()=>{
     update();
     return {hub,ask:u=>run(u,[u],true),has:u=>data.topics[Cinema.id(u)]?.won}
   }
-  return {create,stop,choices,prompt}
+  return {create,stop,choices,prompt,forBackup:()=>durable?read():data}
 })();

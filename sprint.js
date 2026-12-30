@@ -10,7 +10,7 @@ const Sprint=(()=>{
   // Entries mirror the two distractors in Drills, before the display order is shuffled.
   const traps = [
     [
-      ['引号标出文字的范围，不会出现在屏幕上。','print 是执行显示的指令，屏幕只显示括号里的内容。'],
+      ['引号标出文字的范围，不会出现在屏幕上。','print 是显示指令，英文引号用来标出文字。屏幕只显示引号里的内容，不会显示 print 或这对引号。'],
       ['少了引号，Python 会把这几个字当成变量名。','指令的写法对了，再核对引号里的口令。'],
       null,
       ['左括号已经有了，右边要用反方向的括号收尾。','文字两端的引号已配对，现在缺的是右圆括号。'],
@@ -196,11 +196,14 @@ const Sprint=(()=>{
       const heading=()=>
         '<div class="flashNav"><button id="quitFlash" aria-label="退出闪练并保存">'+ico('close')+'</button>'+
         '<div class="flashRail" role="progressbar" aria-label="本轮答对" aria-valuemin="0" aria-valuemax="5"><i></i></div>'+
-        '<strong id="flashScore"></strong></div>';
+        '<strong id="flashScore"></strong><small id="pendingDrills" hidden></small></div>';
       function score(){
         const n=count-session.todo.length,bar=root.querySelector('.flashRail');
         bar.setAttribute('aria-valuenow',n);bar.firstChild.style.width=n*20+'%';
-        $('flashScore').textContent=n+' / '+count
+        $('flashScore').textContent='已过 '+n+' / '+count;
+        const pending=session.todo.filter(i=>session.misses.includes(i)).length;
+        $('pendingDrills').hidden=!pending;
+        $('pendingDrills').textContent='待回练 '+pending
       }
       function focusTitle(){
         window.scrollTo(0,0);
@@ -229,11 +232,12 @@ const Sprint=(()=>{
       }
       function finish(bonus){
         const first=count-session.misses.length;
+        const extra=session.misses.reduce((sum,i)=>sum+attempts(session,i),0);
         const next=nextUnit(),finished=completed()===topics.length;
         root.innerHTML='<div class="flashWrap recap">'+heading()+
           '<div class="flashMain"><div class="medallion">'+ico('star')+'</div>'+
           '<h1 id="flashTitle" tabindex="-1">'+(finished?'200 组全部完成！':first===count?'全对，漂亮！':'五题全部通过！')+'</h1>'+
-          '<p>'+(first===count?'保持手感，把它用在闯关里吧。':'换了例子，你也答对了 '+session.misses.length+' 道变式题。')+'</p>'+
+          '<p>'+(first===count?'保持手感，把它用在闯关里吧。':'5 道题，共作答 '+(count+extra)+' 次，含 '+extra+' 次回练。')+'</p>'+
           '<div class="statsBand"><div><b>'+first+' / 5</b>首次答对</div><div><b>'+(bonus?'+25':'已领取')+'</b>今日闪练 XP</div><div><b>'+completed()+' / 200</b>闪练进度</div></div>'+
           reviewSlips()+week(state.days,ico)+'</div>'+
           '<div class="flashBottom"><button class="primary" id="moreFlash">'+ico('bolt')+(finished?'再练一组':'下一组 · '+escape(next.topic))+'</button>'+
@@ -258,13 +262,16 @@ const Sprint=(()=>{
         const values=order.map(i=>bank[i]);
         const lesson=u.sql?'<details class="flashData"><summary>查看数据表</summary><pre>'+escape(u.fixture.setup)+'</pre></details>':'';
         root.innerHTML='<div class="flashWrap">'+heading()+
-          '<section class="flashMain"><div class="flashTopic"><span>闪练 '+String(number(u)+1).padStart(2,'0')+' · '+escape(u.topic)+'</span><button id="flashHelp">'+ico('play')+'看讲解</button></div><div class="flashBrief"><img src="icon-180.png" width="68" height="68" alt=""><div><div class="flashType">'+ico(retry?'retry':'bolt')+head+(index!==0&&u.id!==session.ids[0]&&!retry?' · '+reason:'')+'</div>'+
+          '<section class="flashMain"><div class="flashTopic"><span>闪练 '+String(number(u)+1).padStart(2,'0')+' · '+escape(u.topic)+'</span></div>'+
+          (index===0&&!retry?'<div class="flashRule">答对一题前进一格，答错会稍后换例回练。</div>':'')+
+          '<div class="flashBrief"><img src="icon-180.png" width="68" height="68" alt=""><div><div class="flashType">'+ico(retry?'retry':'bolt')+head+(index!==0&&u.id!==session.ids[0]&&!retry?' · '+reason:'')+'</div>'+
           '<h1 id="flashTitle" tabindex="-1">'+escape(q.title)+'</h1></div></div>'+lesson+
           (q.code?'<div class="terminal">'+listing(q.code,changed)+'</div>':'')+
           (puzzle?'<div class="flashLine" id="assembled" aria-label="已拼代码"></div>':'')+
           '<div id="flashChoices" class="'+(puzzle?'partsBank':'pickBank')+'">'+
           values.map((v,i)=>'<button>'+(puzzle?'':'<b>'+'ABC'[i]+'</b>')+'<code>'+escape(v)+'</code></button>').join('')+'</div>'+
-          '</section><div class="flashBottom"><div id="flashNote" role="status" aria-live="polite"></div>'+
+          '</section><div id="flashNote" role="status" aria-live="polite"></div><div class="flashBottom flashActions">'+
+          '<button id="flashHelp">'+ico('play')+'看讲解</button>'+
           '<button id="flashCheck" class="primary" disabled>检查答案</button></div></div>';
         $('quitFlash').onclick=exit;score();focusTitle();
         $('flashHelp').onclick=()=>showLesson(u);
@@ -345,7 +352,7 @@ const Sprint=(()=>{
           check.textContent=done?'查看成绩':!ok&&session.todo.length===1?(retry?'换种题型':'换个例子'):'继续';
           check.onclick=()=>done?finish(bonus):question();
           check.focus({preventScroll:true});
-          requestAnimationFrame(()=>{if(check.isConnected)check.scrollIntoView({block:'nearest'})})
+          requestAnimationFrame(()=>{if(check.isConnected)note.scrollIntoView({block:'center'})})
         }
       }
       question()

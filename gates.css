@@ -81,3 +81,6 @@ button.gCode b{background:#484281;color:#faf4ff}
  .gCode code{line-height:1.37}
  .gKeys{margin-top:10px}
 }
+
+.gCode small{margin-left:auto;font-size:.86rem;color:#a5e5dc;text-align:right}
+@media(max-width:375px){.gCode small{font-size:.78rem}}

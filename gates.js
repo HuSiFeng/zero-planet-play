@@ -63,7 +63,7 @@ const Gates=(()=>{
       const medal=missions.findIndex((_,i)=>state.gates[i]!==3);
       const next=first<0?Math.max(0,medal):first;
       dialog('星门侦探','<div class="gateMenu">'+space(0)+
-        '<p>星火号被困在星门前。发出探针，找出藏在门后的 Python 程序，再算出开门密码。</p>'+
+        '<p>星火号被困在星门前。先找出能区分两段程序的数字，再用星门的回传值推断密码。每一步都能原地重选，三步首次选对可得三星。</p>'+
         '<button class="primary" id="gNext">'+ico('launch')+(first<0?(medal<0?'再来一局':'挑战三星'):'出发')+' · '+missions[next][0]+'</button>'+
         '<div class="gTop"><b>航线 '+wins()+' / '+missions.length+'</b><small>首次通关 +20 XP</small></div>'+
         missions.map(([title],i)=>'<button class="stationLink" data-case="'+i+'"><span>0'+(i+1)+'</span>'+title+stars(state.gates[i]||0)+'</button>').join('')+
@@ -80,14 +80,15 @@ const Gates=(()=>{
       function block(k,choose){
         const tag=choose?'button':'div',wrong=choose&&misses[1].has(k);
         return '<'+tag+' class="gCode'+(wrong?' gWrong':'')+'" '+(choose?'data-g="'+k+'" '+(wrong?'disabled':''):'')+'><b>'+label(k)+'</b><code>'+
-          round.code[k].split('\n').map(s=>syntax(s)).join('\n')+'</code></'+tag+'>'
+          round.code[k].split('\n').map(s=>syntax(s)).join('\n')+'</code>'+
+          (index===0&&step<3?'<small>'+(k?'自己乘自己 · 平方':'乘以 2 · 翻倍')+'</small>':'')+'</'+tag+'>'
       }
       function sent(){return '探针回传　'+scanned+' → '+table[scanned][secret]}
       function paint(){
         const end=step===3,final=round.final;
         const question=['用哪个 n 测试，A、B 的结果会不同？','根据回传值，星门运行了哪段代码？','输入 n = '+final+'，运行后 n 是多少？','星门已开启'][step];
         const options=step===0?inputs:step===2?answers:[];
-        const feedback=note||[index===0?'n *= 2 表示把 n 翻倍。试着分别代入两段代码。':'把同一个 n 代入两段代码，比较最后的 n。','点选符合回传结果的程序。','用刚才找出的程序，算出新的 n。',reward][step];
+        const feedback=note||[index===0?'两个程序都从同一个 n 开始。算出的数字相同，就无法分辨。':'把同一个 n 代入两段代码，比较最后的 n。','点选符合回传结果的程序。','用刚才找出的程序，算出新的 n。',reward][step];
         dialog('星门侦探 · 0'+(index+1),'<div id="gateDesk">'+
           '<div class="gTop"><b>'+name+'</b><button id="gHub">选关</button></div>'+
           space(step)+'<div class="gRail">'+['发探针','找程序','开星门'].map((s,i)=>'<span class="'+(step===i?'current':step>i?'done':'')+'">'+(step>i?'✓ ':i+1+' ')+s+'</span>').join('')+'</div>'+
@@ -134,7 +135,7 @@ const Gates=(()=>{
         const correct=step===0?table[v][0]!==table[v][1]:step===1?v===secret:v===table[round.final][secret];
         if(!correct){
           misses[step].add(v);
-          note=step===0?'输入 '+v+' 时，两段都得到 '+table[v][0]+'，还分不出差别。换个输入！':
+          note=step===0?(index===0?order.map(k=>label(k)+' '+round.why(v,k)).join('，')+'。':'输入 '+v+' 时，两段都得到 '+table[v][0]+'。')+'结果相同，还分不出差别，选另一个数试试。':
             step===1?label(v)+' 会得到 '+table[scanned][v]+'。'+round.why(scanned,v)+'，与回传值不同。':
             '再算一步。'+round.why(round.final,secret)+'。';
           const key=desk.querySelector('[data-g="'+v+'"]');

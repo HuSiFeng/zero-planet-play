@@ -144,3 +144,23 @@ body[data-page=flash] #view {padding:0;min-height:0}
 .flashSlips .flashQuestion summary{padding:9px 0;color:#bbd6ff;font-size:.9rem;cursor:pointer}
 .flashQuestion pre{margin:9px 0;max-height:28svh;overflow:auto;background:#0b1427;border-radius:10px;padding:11px;font:500 .9rem/1.55 var(--mono);color:#c3d8ff;white-space:pre-wrap;overflow-wrap:anywhere}
 .flashSlips .flashQuestion code{color:#ffbaa2}
+
+.flashNav #flashScore{font-family:inherit;font-size:.91rem;white-space:nowrap}
+.flashNav #pendingDrills{font-size:.8rem;border-radius:8px;background:#443747;color:#ffcf9c;padding:4px 8px;white-space:nowrap}
+.flashRule{margin:-7px 0 20px;font-size:.88rem;color:#b2c9ea;letter-spacing:.01em}
+.flashWrap .flashActions{position:sticky;bottom:0;z-index:2;grid-template-columns:auto minmax(0,1fr);align-items:center;padding:13px 0 calc(17px + env(safe-area-inset-bottom));margin-bottom:calc(-22px - env(safe-area-inset-bottom));background:linear-gradient(180deg,#0b112100,#0b1121 11px)}
+.flashActions #flashHelp{border-radius:14px;color:#a7f2dc;background:#14313f;border:1px solid #37636f;padding-inline:16px;min-height:55px}
+.flashWrap:not(.recap) .flashTopic{margin-bottom:18px}
+#flashNote{scroll-margin:20px 0 calc(105px + env(safe-area-inset-bottom))}
+#flashChoices button{scroll-margin-bottom:calc(100px + env(safe-area-inset-bottom))}
+@media(max-width:380px){
+ .flashNav{gap:9px}
+ .flashRule{font-size:.81rem}
+ .flashActions #flashHelp{padding-inline:11px}
+}
+@media(max-height:710px){
+ .flashRule{margin:0 0 10px}
+ .flashWrap:not(.recap) .flashTopic{margin-bottom:8px}
+ .flashWrap .flashActions{margin-bottom:calc(-14px - env(safe-area-inset-bottom));padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+}
+@media(max-height:430px){.flashWrap .flashActions{position:static}}

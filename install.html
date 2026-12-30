@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090e1d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="零号星球">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>零号星球</title>
+<meta name="description" content="将零号星球添加到 iPhone 主屏幕。和豆包一起闯过 500 道 Python 关卡，支持离线学习。">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<script>
+  if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)location.replace('./');
+</script>
+<link rel="stylesheet" href="install.css">
+</head>
+<body>
+<main>
+  <div class="cover" aria-hidden="true"></div>
+  <header><img src="orbit.svg" width="38" height="38" alt="">零号星球<span>Python 闯关</span></header>
+  <section>
+    <div class="eyebrow">iPhone 网页 App</div>
+    <h1>添加到 iPhone 主屏幕</h1>
+    <p class="sub">免登录 · 免费学习 · 进度保存在本机</p>
+    <div class="setup">
+      <figure><img src="install-qr.png" width="204" height="204" alt="用 iPhone 扫码打开本页"><figcaption>用 iPhone 相机扫码</figcaption></figure>
+      <ol>
+        <li><span>1</span><div>用 <b>Safari</b> 打开本页<small>从聊天窗口打开时，复制链接到 Safari。</small></div></li>
+        <li><span>2</span><div>轻点
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 8H4v13h16V8h-3M12 15V2M8 6l4-4 4 4"/></svg>
+          <b>共享</b><small>也可从地址栏旁的菜单找到“共享”。</small></div></li>
+        <li><span>3</span><div>选择 <b>添加到主屏幕</b><small>若看到“作为网页 App 打开”，请开启它，最后点“添加”。</small></div></li>
+      </ol>
+    </div>
+    <div class="actions"><a class="play" href="./">进入游戏 <span>→</span></a><button id="copy">复制安装链接</button></div>
+    <div id="copied" role="status"></div>
+    <input hidden readonly id="url" aria-label="安装链接">
+    <details><summary>已有学习进度，怎么带过去？</summary>
+      <p>先在原来学习的浏览器打开<a href="./?transfer=1">迁移学习进度</a>，导出存档并保存到“文件”。安装后从主屏幕打开，若进度没有带过去，请在设置中选择“迁移学习进度”，导入刚才的文件。导入会替换当前进度。</p>
+    </details>
+    <details><summary>找不到“添加到主屏幕”？</summary>
+      <p>在 Safari 的共享菜单滑到底部，轻点“编辑操作”，再把“添加到主屏幕”加回列表。</p>
+    </details>
+    <p class="offline">首次从主屏幕启动时请保持联网。设置中显示“可离线学习”后即可断网练习。</p>
+  </section>
+</main>
+<script>
+ const link=new URL('install.html',location.href).href;
+ const field=document.getElementById('url');
+ document.getElementById('copy').onclick=async()=>{
+   try{await navigator.clipboard.writeText(link);document.getElementById('copied').textContent='链接已复制，可以粘贴到 Safari。';field.hidden=true}
+   catch{field.hidden=false;field.value=link;field.select();document.getElementById('copied').textContent='长按下方地址即可复制。'}
+ };
+</script>
+<script src="offline.js"></script>
+</body></html>
