@@ -1,0 +1,60 @@
+#bookFilters{gap:3px}
+#bookFilters button{font-size:.92rem;white-space:nowrap}
+#bookFilters button:last-child:not([aria-pressed=true]){color:#d2baff}
+.courseIntro,.courseBar,.shortRail,.editBar,.shortWon,.editGoal{display:flex;align-items:center;justify-content:space-between}
+.courseIntro{flex-wrap:wrap;gap:4px;margin:24px 0 11px}
+.courseIntro b{font-size:1.32rem}
+.courseIntro small,.courseBar span{color:#8eeedc;font:600 .93rem var(--mono)}
+.courseIntro span{width:100%;font-size:.95rem;color:#b6c5df}
+.color02{--ink:#74efdc;--shade:#164256}
+.color03{--ink:#95bcff;--shade:#213772}
+.color04{--ink:#d6acff;--shade:#432c6b}
+.color05{--ink:#ffca8f;--shade:#62304c}
+#view .series{display:grid;grid-template-columns:auto 1fr auto auto;text-align:left;width:100%;justify-content:stretch;column-gap:13px;padding:18px 0;border-bottom:1px solid var(--hair)}
+.series .icon{width:15px;color:#a9bbdb}
+.series b{font-size:1.05rem}
+.series small{font-size:.85rem;font-weight:400;display:block;color:#acbddb;margin-top:3px}
+.series>small{color:var(--ink);white-space:nowrap;font-family:var(--mono)}
+.bookCover{position:relative;display:grid;place-items:center;width:48px;height:62px;background:linear-gradient(140deg,var(--ink),var(--shade) 120%);font:800 1.15rem var(--mono);color:#0a1d38;box-shadow:inset 5px 0 #0002,inset 0 -3px #dae4ffcd,0 2px var(--shade);border-radius:5px 9px 9px 5px}
+.bookCover:after{content:"";position:absolute;top:0;height:23%;width:6px;background:#fff9;right:8px}
+.seriesMeter{display:block;width:min(100%,160px);margin-top:9px;height:4px;border-radius:4px;background:#273452;overflow:hidden}
+.seriesMeter i{display:block;height:100%;background:var(--ink)}
+.resumeShort{margin:9px 0;min-height:44px;border-radius:12px;background:#18363e;color:var(--mint);padding:6px 13px;width:100%;text-align:left}
+.courseBar button,#courseBack,.editBar button,.shortRail span{min-height:43px;color:#acccf3}
+.textbook{display:grid;grid-template-columns:1fr auto;align-items:center;padding:17px;border:1px solid #d8e6ff22;gap:3px 7px;border-radius:16px;margin:7px 0 12px;background:linear-gradient(110deg,var(--shade),#19283f)}
+.textbook b{font-size:1.21rem;grid-column:1}
+.textbook small,.textbook span{color:var(--ink)}
+.textbook button{grid-area:1/2/3/3;background:var(--ink);color:#0a152d;min-height:44px;padding:7px 11px;border-radius:12px;font-size:.91rem}
+.textbook button .icon{width:17px}
+#shortLesson .kMeta{margin-bottom:8px}
+.shortRail{gap:6px;margin-bottom:13px}
+.shortRail span{flex:1;color:#8d9fc4;text-align:center;min-height:32px;font-size:.9rem;border-bottom:3px solid #334368}
+.shortRail .active{border-color:var(--mint);color:var(--mint)}
+#shortLesson h3{font-size:1rem;margin:14px 0 8px}
+#shortLesson .listing{max-height:37svh;overflow:auto}
+#shortLesson .srcLine code{font-size:.9rem}
+.predictKeys{display:flex;flex-direction:column;gap:8px}
+.predictKeys button{border:1px solid #435579;background:#1c2842;border-radius:10px;min-height:46px;padding:8px 14px;text-align:left;justify-content:flex-start}
+.predictKeys code,.editGoal code,#shortResult{white-space:pre-wrap;overflow-wrap:anywhere;font:500 .95rem/1.5 var(--mono)}
+#content .shortYes:disabled{opacity:1;color:var(--mint);border-color:var(--mint);background:#103938}
+#content .shortNo:disabled{opacity:1;color:#ffba9a;border-color:#99545b}
+#shortResult:not(:empty){margin:12px 0 4px;color:#adf3e2;font-family:inherit;line-height:1.65}
+#shortResult.shortNotice:not(:empty){color:#ffceaa}
+.editGoal{gap:15px;background:#102c39;color:#9df4e2;padding:10px 12px;border-radius:10px;margin-bottom:10px;justify-content:flex-start;align-items:flex-start}
+.editGoal b{font-size:.92rem;white-space:nowrap}
+#shortCode{display:block;resize:vertical;white-space:pre;tab-size:4;color:#d2eafa;background:#090f20;width:100%;min-height:116px;max-height:37svh;padding:10px;border-radius:12px;border:1px solid #48638a;font:16px/1.52 var(--mono);overflow:auto}
+#shortLesson .editBar button{font-size:.92rem;min-width:57px}
+#shortLesson #shortNext{height:auto;min-height:48px;padding:9px 6px;font-size:1rem}
+#shortLesson .quiet{min-height:44px;width:100%;color:#a6c9f2}
+.shortWon{justify-content:flex-start;gap:9px;margin:10px 0 14px;color:var(--gold);font-weight:700}
+#shortLesson .terminal+.editGoal{margin-top:12px}
+#shortKnowledge small{text-align:right;max-width:64%}
+@media(max-width:370px){
+ #view .series{column-gap:8px}
+ #bookFilters button{font-size:.83rem}
+ .series small{font-size:.76rem}
+ .bookCover{width:40px;height:56px}
+ .textbook{padding:12px}
+ .textbook b{font-size:1.04rem}
+ .textbook button{font-size:.8rem;padding:6px}
+}

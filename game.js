@@ -876,5 +876,10 @@
   });
   const port=Port.create({$,ico,escape,dialog,close,save,music,db,units,count,reviewList,mastered,map,chapter,summary,review,lab,guide,gems,enterLevel,navigate,listing,syntax,sections,area,startReview,halt,leaveEditor,pause:()=>movie?.pause(),current:()=>L});
   soundUI();navigate(db.at,db.mode,false);
-  if(!direct)port.page('home')
+  if(!direct){
+    const params=new URLSearchParams(location.search);
+    if(params.has('course'))port.openList(params.get('course'));
+    else if(params.get('play')==='gates')port.playGates();
+    else port.page('home')
+  }
 })();

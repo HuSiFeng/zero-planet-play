@@ -1,0 +1,83 @@
+/* Star gate flight deck */
+.gateSky{--gate:#76fbdc;display:block;position:relative;isolation:isolate;overflow:hidden;border-radius:16px;height:clamp(92px,14svh,132px);background:radial-gradient(ellipse at 88% 20%,#5253ba66,transparent 54%),radial-gradient(ellipse at 37% 127%,#8b4ba2 0%,#422e7c 34%,transparent 63%),linear-gradient(145deg,#161c48 5%,#263974 64%,#0b2348)}
+.gateSky:before,.gateSky:after{position:absolute;inset:0;content:"";pointer-events:none;z-index:-1}
+.gateSky:before{background:radial-gradient(circle at 15px 16px,#d2f7ff 1px,transparent 1.4px) 0 0/107px 65px,radial-gradient(circle at 5px 30px,#a4a8ff 1px,transparent 1.25px) 0 0/51px 47px,radial-gradient(circle at 35px 9px,#fbf6ff91 .9px,transparent 1.2px) 0 0/37px 57px;transform:rotate(-6deg) scale(1.25)}
+.gateSky:after{width:34%;aspect-ratio:1;top:80%;left:-2%;border-radius:50%;background:repeating-linear-gradient(163deg,#697add 0 6%,#8199f4 6% 10%,#5150b1 10% 18%,#645cce 18% 20%,#7b7fdc 20% 29%);box-shadow:inset 5px 7px #d5bdff80,inset -18px -18px 20px #222b60,0 -4px 19px #ab9dff80;transform:rotate(24deg)}
+.gPath{position:absolute;left:14%;top:49%;width:70%;height:2px;background:repeating-linear-gradient(to right,#9ab9fb9e 0 4px,transparent 4px 10px)}
+.gRocks,.gRocks:before{position:absolute;display:block;border-radius:50%}
+.gRocks{top:12%;left:44%;width:15px;height:15px;background:linear-gradient(150deg,#ffe9cc 16%,#ffac86 17% 52%,#f98589 54% 70%,#c757af 71%);box-shadow:0 0 11px #ffa28a50;transform:rotate(-19deg)}
+.gRocks:before{content:"";width:26px;height:5px;top:3px;left:-7px;border:2px solid #ffd79d;border-top-color:transparent}
+.gRing,.gRing:before,.gRing:after{position:absolute;border-radius:50%}
+.gRing{top:14%;left:84%;height:72%;aspect-ratio:1;transform:translateX(-50%) scaleX(.69) rotate(12deg);box-shadow:inset 0 0 10px #abebff,0 0 24px #42dfeb70;background:radial-gradient(ellipse,#112354 7%,#225594 36%,#50f5ef 55%,#102947 57%,#7780fa 63%,#20215b 66%);border:2px solid #938fff}
+.gRing:before,.gRing:after{content:"";inset:5%;border:4px dashed var(--gate);animation:gateSpin 24s linear infinite}
+.gRing:after{inset:18%;border:2px solid #b0fffa;border-left-color:transparent;animation:gateSpin 3s linear infinite reverse}
+.gShip{position:absolute;display:block;top:50%;left:16%;width:18%;max-width:80px;transform:translate(-50%,-50%);filter:drop-shadow(0 4px 6px #090d47b3)}
+.gShip svg{width:100%;display:block;animation:gateHover 2.9s ease-in-out infinite}
+.gStep1 .gShip{left:39%;animation:gateFly1 .65s ease-out}
+.gStep2 .gShip{left:61%;animation:gateFly2 .65s ease-out}
+.gStep3 .gShip{left:85%;animation:gateArrive 1s ease-out}
+.gStep3 .gRing{background:#c2fff8;box-shadow:0 0 34px #42ffda,0 0 15px #b8fffc,inset 0 0 15px #24d9ff}
+.gStep3 .gPath{background:linear-gradient(to left,#bafff8,transparent);box-shadow:0 0 10px #48ffe1}
+@keyframes gateSpin{to{transform:rotate(360deg)}}
+@keyframes gateHover{50%{transform:translateY(-4px)}}
+@keyframes gateFly1{from{left:16%}}
+@keyframes gateFly2{from{left:39%}}
+@keyframes gateArrive{from{left:61%}60%{transform:translate(-50%,-50%) scale(.5);filter:brightness(3)}}
+.gateBanner{width:100%;display:flex;justify-content:flex-start;gap:14px;padding:8px 15px 8px 8px;border:1px solid #4b568d;background:linear-gradient(110deg,#2c3164,#182842);border-radius:16px;text-align:left;margin-top:12px}
+.gateBanner .gateSky{width:30%;max-width:142px;height:60px;border-radius:11px;flex:none}
+.gateBanner .gRing{height:57%;top:22%;left:80%}
+.gateBanner .gShip{width:37%;animation:none}
+.gateBanner .gRocks{height:8px;width:8px;top:7%;left:16%}
+.gateBanner .gRocks:before{display:none}
+.gateBanner b,.gateBanner small{display:block}
+.gateBanner b{font-size:1.04rem}
+.gateBanner small{color:#bfcdf6;font-size:.84rem}
+.gateBanner>.icon,.gTop button{color:var(--mint);margin-left:auto}
+#content .gateMenu p{margin:14px 0 0;line-height:1.65}
+.gTop,.gStars,.gRail,.gTools,#gateDesk h3{display:flex;align-items:center;justify-content:space-between}
+.gTop{min-height:42px}
+.gTop small{color:#ffdc93}
+.gTop button{min-height:42px;padding-left:12px}
+.gateMenu .gTop{margin-top:10px;border-bottom:1px solid #354367}
+.gateMenu .stationLink>span:first-child{color:#ada1ff;font:700 .9rem var(--mono)}
+.gStars{gap:3px;margin-left:auto;flex:none}
+.gStars span{display:flex}
+.gStars .icon{width:21px;height:21px}
+.gStars .dim{opacity:.28;filter:grayscale(1)}
+.gRail{gap:5px;margin:10px 0 12px;font-size:.82rem;text-align:center}
+.gRail span{flex:1;color:#95a4c6;padding:6px 0 0;border-top:3px solid #384763}
+.gRail .current{border-color:#cba6ff;color:#e1caff;font-weight:700}
+.gRail .done{border-color:var(--mint);color:var(--mint)}
+#gateDesk h3{font-size:1.03rem;margin:8px 0 11px}
+.gCode{display:flex;align-items:center;width:100%;justify-content:flex-start;text-align:left;gap:12px;border:1px solid #344566;border-radius:13px;padding:11px 12px;background:#0a1224;margin:8px 0}
+.gCode b{display:grid;place-items:center;height:27px;width:27px;flex:none;border-radius:8px;background:#2e2b55;color:#cdb6ff;font:700 1rem var(--mono)}
+.gCode code{font:500 .94rem/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+button.gCode{border-color:#6f75bc;background:#1b2544}
+button.gCode b{background:#484281;color:#faf4ff}
+.gSignal{padding:7px 12px;text-align:center;border-radius:9px;background:#12333f;color:var(--mint);font:700 1.02rem var(--mono)}
+.gKeys{display:flex;gap:9px;margin:14px 0 9px}
+.gKeys button{font:700 1.28rem var(--mono);min-width:0;flex:1;height:53px;background:#26375b;border:1px solid #5675a2;border-radius:13px;box-shadow:0 3px #15223e}
+@media(hover:hover){.gKeys button:enabled:hover,button.gCode:enabled:hover,.gateBanner:hover{border-color:#73efdc;background-color:#213e50}}
+#content .gWrong:disabled{opacity:.84;border-color:#df8368;background:#352633;box-shadow:none}
+#gateDesk[aria-busy] .gShip{filter:brightness(1.5)}
+#gFeedback{font-size:.95rem;line-height:1.55;color:#b5e8e3;margin:12px 0 0}
+.gTools{margin-top:5px}
+.gTools button{min-height:44px;color:#c7c5ff;font-size:.92rem}
+.gTools .icon{height:19px;width:19px}
+.gProof{font-size:.95rem;color:#cad6f3}
+.gProof b{display:block;margin-top:12px;color:#ffdc97}
+@media(max-width:370px){
+ .gCode{padding:9px 7px;gap:8px}
+ .gCode code{font-size:.833rem}
+ .gCode b{width:23px;height:23px}
+ .gateBanner{gap:9px}
+ .gateBanner small{font-size:.78rem}
+}
+@media(max-height:740px){
+ .gateSky:not(.gateBanner *){height:79px}
+ #gateDesk .gTop{min-height:36px}
+ .gRail{margin:7px 0}
+ .gCode{padding-block:7px}
+ .gCode code{line-height:1.37}
+ .gKeys{margin-top:10px}
+}

@@ -12,9 +12,9 @@ const Port=(()=>{
     const crystals=()=>Number($('crystalCount').textContent);
     const today=()=>state.days[Sprint.dateKey()]??={};
     const mark=k=>{const day=today();day[k]=true;if(k==='flash')day.game=true;persist()};
-    const experience=()=>factory.wins()*15+Object.values(state.days).filter(d=>d.flash).length*25+completed()*30+Object.keys(state.puzzles).length*10+Object.keys(state.trips).length*50+Object.values(state.days).filter(d=>d.claimed).length*30;
+    const experience=()=>Courses.earned(state)*10+gates.wins()*20+factory.wins()*15+Object.values(state.days).filter(d=>d.flash).length*25+completed()*30+Object.keys(state.puzzles).length*10+Object.keys(state.trips).length*50+Object.values(state.days).filter(d=>d.claimed).length*30;
     const level=()=>1+Math.floor(experience()/120);
-    const materials=()=>1+completed()+Object.keys(state.puzzles).length+Object.keys(state.trips).length*2+Object.values(state.days).filter(d=>d.claimed).length*2-state.upgrades.reduce((n,v)=>n+v*(v+1)/2,0);
+    const materials=()=>1+gates.medals()+completed()+Object.keys(state.puzzles).length+Object.keys(state.trips).length*2+Object.values(state.days).filter(d=>d.claimed).length*2-state.upgrades.reduce((n,v)=>n+v*(v+1)/2,0);
     const bind=(id,f)=>{const b=$(id);if(b)b.onclick=f};
     const row=(id,icon,text,detail='')=>'<button class="stationLink" id="'+id+'">'+ico(icon)+text+'<small>'+detail+'</small></button>';
     const action=(id,text)=>'<button class="primary" id="'+id+'">'+text+'</button>';
@@ -55,9 +55,9 @@ const Port=(()=>{
     function tools(){
       const u=current();
       dialog('学习工具',row('sortCode','puzzle','代码拼图',state.puzzles[Cinema.id(u)]?'已完成':'本关示例')+
-        row('factory','bolt','星能工厂',factory.wins()+' / 8')+row('rover','launch','豆包探险','编程迷宫')+row('gQuiz','crystal','星晶挑战',crystals()+' / 200')+
+        row('factory','bolt','星能工厂',factory.wins()+' / '+Factory.levels.length)+row('gateTool','launch','星门侦探',gates.wins()+' / '+Gates.missions.length)+row('rover','launch','豆包探险','编程迷宫')+row('gQuiz','crystal','星晶挑战',crystals()+' / 200')+
         row('manualLink','book','Python 手册')+row('reviewLink','retry','复习本',reviewList().length+' 关')+row('sectorLink','galaxy','关卡地图')+row('pref','settings','设置'));
-      bind('factory',factory.hub);bind('sortCode',()=>side.puzzle(u));bind('manualLink',guide);bind('reviewLink',review);bind('sectorLink',()=>page('atlas'));bind('pref',settings);
+      bind('factory',factory.hub);bind('gateTool',gates.hub);bind('sortCode',()=>side.puzzle(u));bind('manualLink',guide);bind('reviewLink',review);bind('sectorLink',()=>page('atlas'));bind('pref',settings);
       bind('gQuiz',()=>gems.hub(u));bind('rover',side.trips)
     }
     bind('extras',tools);bind('goHome',()=>page('home'));
@@ -89,7 +89,8 @@ const Port=(()=>{
       if(resume!==current())return enterLevel(resume.id);
       navigate(db.at,db.mode)
     }
-    const library=Library.create({...api,state,persist,top,starfield});
+    const openList=num=>{page('library');library.showCourses(num)};
+    const library=Library.create({...api,state,persist,top,starfield,mark,openList});
     const openNote=library.note;
     function trail(index){
       page('trail');
@@ -97,6 +98,7 @@ const Port=(()=>{
     }
     bind('courseTrail',()=>trail(current().c));
     bind('badge',()=>openNote(current()));
+    const gates=Gates.create({...api,state,mark,openNote});
     const factory=Factory.create({...api,state,persist,mark,openNote});
     const sprint=Sprint.create({...api,state,persist,page,mark,openNote,resume:goStudy});
     function home(){
@@ -146,12 +148,12 @@ const Port=(()=>{
     function base(){
       root.innerHTML=top('星球基地')+'<div class="basePane pane"><div class="outpost">'+buildings.map((name,i)=>'<button data-place="'+i+'"><span>'+name+'</span></button>').join('')+'</div>'+
         '<div class="mapCaption"><b>基地等级 '+(1+state.upgrades.reduce((a,b)=>a+b,0))+'</b><button id="upgrade">'+ico('base')+'升级设施 · '+materials()+' 材料</button></div>'+
-        '<div class="factoryPair">'+action('factory',ico('bolt')+'星能工厂')+action('rover',ico('launch')+'豆包探险')+'</div>'+'<div class="underLinks"><button id="tasks">今日任务</button><button id="gallery">作品陈列室</button></div></div>';
+        '<div class="factoryPair">'+action('factory',ico('bolt')+'星能工厂')+action('rover',ico('launch')+'豆包探险')+'</div>'+gates.banner()+'<div class="underLinks"><button id="tasks">今日任务</button><button id="gallery">作品陈列室</button></div></div>';
       root.querySelectorAll('[data-place]').forEach((b,i)=>b.onclick=[daily,lab,garage,()=>page('atlas')][i]);
-      bind('factory',factory.hub);bind('rover',side.trips);bind('tasks',daily);bind('upgrade',upgrade);bind('gallery',gallery)
+      bind('gates',gates.hub);bind('factory',factory.hub);bind('rover',side.trips);bind('tasks',daily);bind('upgrade',upgrade);bind('gallery',gallery)
     }
     function upgrade(){
-      dialog('升级设施','<p>可用材料 '+materials()+' 份。首次通过一关或拼好一组代码可得 1 份，探险通关可得 2 份。每座设施最多升级三次。</p>'+
+      dialog('升级设施','<p>可用材料 '+materials()+' 份。首次通过一关或拼好一组代码可得 1 份，探险通关可得 2 份，每道星门首次三星可得 1 份。每座设施最多升级三次。</p>'+
         buildings.map((n,i)=>row('build'+i,['galaxy','trace','settings','launch'][i],n+' · Lv.'+(state.upgrades[i]+1),state.upgrades[i]===3?'已满级':'消耗 '+(1+state.upgrades[i])+' 份')).join('')+
         '<p class="fine">每次升级会提高基地等级，前三级升级依次解锁新的豆包眼灯颜色。</p>');
       buildings.forEach((n,i)=>{
@@ -236,7 +238,7 @@ const Port=(()=>{
         baseRefresh()
       }
     });
-    return {page,award,settle,boss,side,openNote,trail}
+    return {page,award,settle,boss,side,openNote,trail,openList,playGates:()=>{page('base');gates.hub()}}
   }
   return {create}
 })();

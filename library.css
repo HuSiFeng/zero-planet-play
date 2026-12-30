@@ -83,3 +83,13 @@ body[data-page=study] header .nav:before{content:none}
 #content #fMessage{font-size:.94rem;color:#b1dfdb;margin:13px 0 0}
 #fHelp summary{color:#c6b6ff}
 @media(max-width:370px){#factoryDesk code{font-size:.84rem}#view .factoryPair .primary{font-size:.91rem}}
+
+#opBank[hidden]{display:none}
+.fProgress{color:#9ae9d8;font-size:.91rem;margin:18px 0 6px}
+#fHelp summary{min-height:42px;padding:10px 0;cursor:pointer}
+#fReveal summary{color:#ffc697}
+#factoryDesk #reactor small{font:500 .79rem/1.5 var(--mono);text-align:center;overflow-wrap:anywhere}
+#reactor>div{min-width:0}
+#factoryDesk .fValues{display:block;margin:4px 0;color:#ffda96}
+#factoryDesk #fMessage b{color:#ffbdac}
+#program .executing{outline:1px solid var(--mint);border-radius:7px}
