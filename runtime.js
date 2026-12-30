@@ -77,13 +77,19 @@ const Lab=(()=>{
     cancel();
     const id=++seq;
     const ret=await new Promise(resolve=>{
-      const timer=setTimeout(()=>{if(active?.id===id)active.resolve({timeout:true})},20000);
+      // The first download can be slow. Only the worker can time out learner code.
+      const earlyExit=()=>{if(active?.id===id)active.resolve({loading:true})};
+      let timer=setTimeout(earlyExit,20000);
       active={id,resolve(value){clearTimeout(timer);if(active?.id===id)active=null;resolve(value)}};
-      load().then(()=>{if(active?.id===id)frame.contentWindow.postMessage({job:{source,tests},id},'*')}).catch(e=>{
-        if(active?.id===id)active.resolve({engine:String(e)})
-      })
+      load().then(()=>{
+        if(active?.id!==id)return;
+        clearTimeout(timer);
+        timer=setTimeout(earlyExit,12000);
+        frame.contentWindow.postMessage({job:{source,tests},id},'*')
+      }).catch(earlyExit)
     });
     if(ret?.cancel)return null;
+    if(ret?.loading)return {error:'Python 环境还没准备好，暂时无法检查答案。请确认网络连接，稍后再试。'};
     if(ret?.timeout)return {error:'运行超时，已经停止。检查 while 的条件是否会变成 False，或把输入规模减小。'};
     if(!Array.isArray(ret?.results)||ret.results.length!==tests.length||ret.results.some(r=>!Array.isArray(r)||r.length!==4||!r.every(v=>typeof v==='string'))){
        console.warn('Python environment',ret?.engine);
